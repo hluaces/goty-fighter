@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/hluaces/goty-fighter/compare/v1.1.0...v1.2.0) (2026-12-24)
+
+
+### Features
+
+* enlace para compartir y Sasel más rápido ([6f0eb25](https://github.com/hluaces/goty-fighter/commit/6f0eb2561234295f65429d7439bd01d25af55b1d))
+
+
+### Bug Fixes
+
+* cambiar la excusa de Oscarmlage ([d7f88f3](https://github.com/hluaces/goty-fighter/commit/d7f88f33db5797eab59947e8f2d5e70ce584a97a))
+
 ## [1.1.0](https://github.com/hluaces/goty-fighter/compare/v1.0.0...v1.1.0) (2026-12-24)
 
 
