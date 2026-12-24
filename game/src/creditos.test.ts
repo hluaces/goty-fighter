@@ -11,6 +11,7 @@ test('cada fichero de sonido tiene su crédito', () => {
 test('ningún crédito cita un sonido que ya no existe', () => {
   expect(covered.filter((f) => !files.includes(f))).toEqual([]);
 });
-test('cada crédito trae uso, título, autor, licencia y cambios', () => {
-  for (const e of entries) for (const k of ['uso', 'titulo', 'autor', 'licencia', 'cambios'] as const) expect(e[k], `${e.titulo}: ${k}`).toBeTruthy();
+test('cada crédito trae uso, título, autor y cambios, y solo dos van sin licencia', () => {
+  for (const e of entries) for (const k of ['uso', 'titulo', 'autor', 'cambios'] as const) expect(e[k], `${e.titulo}: ${k}`).toBeTruthy();
+  expect(entries.filter((e) => !e.licencia).map((e) => e.autor)).toEqual(['Capcom', 'Sasel']);
 });

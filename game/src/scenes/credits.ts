@@ -20,7 +20,7 @@ function row(c: Credit) {
   const r = el('div', 'fila'), info = el('div', 'info');
   info.append(el('div', 'uso', c.uso), el('div', 'titulo', c.titulo), el('div', 'dato', `Autor: ${c.autor}`), el('div', 'dato', `Cambios: ${c.cambios}`));
   // Lo hecho para el juego no tiene página que enlazar.
-  r.append(info, ...(c.url ? [link('fuente', 'FUENTE', c.url)] : []), c.licenciaUrl ? link('licencia', c.licencia, c.licenciaUrl) : el('div', 'licencia', c.licencia)); return r;
+  r.append(info, ...(c.url ? [link('fuente', 'FUENTE', c.url)] : []), ...(c.licenciaUrl ? [link('licencia', c.licencia, c.licenciaUrl)] : c.licencia ? [el('div', 'licencia', c.licencia)] : [])); return r;
 }
 /** Autores y licencias en una lista HTML, para que los enlaces y el arrastre sean los del navegador. */
 export class Credits extends Phaser.Scene {

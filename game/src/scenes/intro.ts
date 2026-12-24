@@ -14,7 +14,7 @@ const MENU = [
   { label: () => 'ENTRENAMIENTO', x: 375, y: 438, w: 260 },
   { label: () => 'CRÉDITOS', x: 150, y: 490, w: 220 },
   { label: () => `SONIDO: ${soundOn() ? 'SÍ' : 'NO'}`, x: 375, y: 490, w: 230 },
-  { label: () => `PONER GRÁFICOS ${otherStyle()}`, x: 662, y: 490, w: 316 },
+  { label: () => `PONER GRÁFICOS ${otherStyle()}`, x: 727, y: 490, w: 446 },
 ];
 /** Opciones de cada fila, para moverse con las flechas. */
 const ROWS = [[0, 1], [2, 3, 4]];
@@ -108,7 +108,7 @@ export class Intro extends Phaser.Scene {
       this.items = MENU.map(({ label, x, y, w }, i) => {
         // En la fila de abajo la zona llega al borde para que el dedo acierte en un móvil.
         this.add.zone(x, i > 1 ? 502 : y, w, i > 1 ? 76 : 52).setName(String(i)).setInteractive({ useHandCursor: true }).on('pointerover', () => { if (this.cur !== i) this.mark(i); });
-        return txt(this, x, y, label(), i ? 26 : 34);
+        return txt(this, x, y, label(), i === 4 ? 23 : i ? 26 : 34);
       });
       this.mark(this.cur);
       txt(this, W / 2, 522, '© 2026 ABELLACOM CO., LTD.  A ABELLA, LUGO', 14, '#ccc'); txt(this, W - 14, 522, `v${__VERSION__}`, 14, '#ccc').setOrigin(1, 0.5).setName('version'); this.stage = 3;
