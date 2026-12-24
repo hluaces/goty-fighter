@@ -45,7 +45,7 @@ export const ROSTER: { name: string; why: string }[] = [
   { name: 'DEBEJOTA', why: 'Su PC de mierda no corre este juego' },
   { name: 'EDUARDO', why: 'No ha respondido cuando le pedimos que viniera a grabar' },
   { name: 'TONOGUNDIN', why: 'Bajo embargo hasta que salga su review' },
-  { name: 'OSCARMLAGE', why: '¿Xbox sí o no? Aún sin respuesta' },
+  { name: 'OSCARMLAGE', why: 'Está ocupado con el PoE2' },
   { name: '???', why: '' },
 ];
 export const LOCKED = ['COMING SOON', 'UNLOCK FOR 59 €', 'EXCLUSIVO TEMPORAL DE PS5', 'INCLUIDO EN ABELLA PASS ULTIMATE', 'DÍA 1 EN GAME PASS (2031)', 'SOLO EN LA EDICIÓN COLECCIONISTA', 'REMASTER EN CAMINO: 79,99 €', 'NO DISPONIBLE EN TU BARRIO'];
