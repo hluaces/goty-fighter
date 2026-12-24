@@ -1,0 +1,58 @@
+name: Release
+# Cada push a main prueba el juego y pone al día la PR de versión.
+# Al fusionar esa PR se crean la etiqueta y la release, y se publica en Pages.
+# Lanzado a mano sobre main, publica lo que haya sin crear versión.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: ci
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    # La acción antepone la ruta del paquete, `game`, al nombre de cada salida.
+    outputs:
+      created: ${{ steps.release.outputs['game--release_created'] }}
+      sha: ${{ steps.release.outputs['game--sha'] }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+  deploy:
+    needs: [ci, release]
+    # `!cancelled()` permite publicar a mano, cuando el job `release` se omite.
+    if: ${{ !cancelled() && needs.ci.result == 'success' && (needs.release.outputs.created == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      # El commit etiquetado puede ser más nuevo que el que lanzó este workflow.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+        working-directory: game
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: game/dist
+      - uses: actions/deploy-pages@v5
+        id: pages

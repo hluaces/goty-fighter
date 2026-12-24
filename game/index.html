@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>GOTY FIGHTER</title>
+<meta name="description" content="El juego del año, según él. Reparte notas a puñetazos.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GOTY FIGHTER"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="GOTY FIGHTER: Edición humilde"><meta property="og:description" content="El juego del año, según él. Reparte notas a puñetazos. En tu navegador y en tu móvil.">
+<meta property="og:url" content="https://gotyfighter.shoryukenconfuego.com/"><meta property="og:image" content="https://gotyfighter.shoryukenconfuego.com/portada.jpg">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Luengazo con un orbe en la mano delante de la muralla de Lugo">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icono-180.png"><link rel="icon" href="/icono-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GOTY FIGHTER"><meta name="theme-color" content="#000000">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#g{height:100dvh}
+#pad{position:fixed;inset:0;z-index:5;pointer-events:none;touch-action:none}
+#pad .zone{position:absolute;left:0;bottom:0;width:44%;height:72%;pointer-events:auto;touch-action:none}
+#pad .base{position:absolute;left:calc(24px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:#0004;border:3px solid #fff8;box-sizing:border-box}
+#pad .knob{position:absolute;left:31px;top:31px;width:56px;height:56px;border-radius:50%;background:#fffa}
+#pad .btns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:190px;height:212px;transform-origin:100% 100%}
+#pad button{position:absolute;width:68px;height:68px;padding:0;border-radius:50%;border:3px solid #fffa;background:#0005;color:#fff;font:16px Impact,"Arial Narrow Bold",sans-serif;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#pad button.on{background:#fff7;transform:scale(.93)}#pad [data-b=phil]:not(.ready),#pad [data-b=sasel]:not(.ready){opacity:.35}#pad button.ready{background:#107c10cc;border-color:#ffd54a}
+#pad [data-b=punch]{right:92px;bottom:2px;width:98px;height:98px;font-size:22px}#pad [data-b=special]{right:0;bottom:42px;width:90px;height:90px;font-size:19px}#pad [data-b=phil]{right:78px;bottom:107px}#pad [data-b=sasel]{right:0;bottom:143px}
+@keyframes lista{50%{background:#7cfc00e6;border-color:#fff;box-shadow:0 0 16px #ffd54a}}
+@media (prefers-reduced-motion:no-preference){#pad button.ready:not(.on){animation:lista .66s ease-in-out 3}}
+@media (max-height:350px){#pad .btns{transform:scale(.8)}}
+#g button{border:0;padding:0 6px;color:#fff;font:20px/1.15 Impact,"Arial Narrow Bold",sans-serif;box-shadow:inset 0 0 0 3px #fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#g button:focus-visible{outline:4px solid #ffd54a;outline-offset:3px}
+#g .creditos{width:900px;height:360px;box-sizing:border-box;padding:0 18px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#0a0f1ee6;border:3px solid #ffd54a;color:#fff;font:19px/1.3 Arial,sans-serif;scrollbar-color:#ffd54a #0a0f1e}
+#g .fila{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #fff4}#g .info{flex:1;min-width:0;overflow-wrap:anywhere}
+#g .uso{color:#ffd54a;font-size:18px}#g .titulo{font:24px/1.2 Impact,"Arial Narrow Bold",sans-serif}#g .dato{color:#d5dcec}
+#g .fila a{flex:none;box-sizing:border-box;width:132px;min-height:60px;padding:4px 8px;display:flex;align-items:center;justify-content:center;text-align:center;background:#2b3550;border:2px solid #9fc0ff;color:#fff;font-weight:bold;text-decoration:underline;touch-action:pan-y;-webkit-tap-highlight-color:transparent}#g .fila a:focus-visible{outline:4px solid #ffd54a}
+.esquina{position:fixed;z-index:6;left:10px;top:10px;width:44px;height:44px;padding:7px;border:2px solid #fff;border-radius:50%;background:#107c10cc;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.esquina[hidden]{display:none}.esquina svg{display:block;pointer-events:none}#altavoz[aria-pressed=false]{background:#c0392bcc}#pantalla{left:60px;background:#2b3550cc}
+.combate .esquina:not(.banda){top:auto;bottom:10px}.combate.tactil #altavoz:not(.banda){left:calc(44% + 6px)}.combate #pantalla:not(.banda){left:calc(44% + 56px)}.esquina.banda{top:48px}
+@media (pointer:coarse){.combate #altavoz:not(.banda){left:calc(44% + 6px)}}
+#r{z-index:9;display:none;position:fixed;inset:0;background:#107c10;color:#fff;font:bold 24px sans-serif;align-items:center;justify-content:center;text-align:center;padding:24px}
+@media (orientation:portrait) and (max-width:700px){#r{display:flex}}</style></head>
+<body><div id="g"></div><div id="r">GIRA EL MÓVIL<br>Los true gamers juegan en horizontal</div><script type="module" src="/src/main.ts"></script></body></html>

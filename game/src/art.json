@@ -1,0 +1,178 @@
+{
+ "sheets": {
+  "heroe": {
+   "w": 512,
+   "h": 528,
+   "n": 46,
+   "ox": 204,
+   "oy": 520
+  },
+  "pipero": {
+   "w": 480,
+   "h": 440,
+   "n": 8,
+   "ox": 240,
+   "oy": 432
+  },
+  "periodista": {
+   "w": 480,
+   "h": 440,
+   "n": 9,
+   "ox": 240,
+   "oy": 432
+  },
+  "revendedor": {
+   "w": 480,
+   "h": 440,
+   "n": 8,
+   "ox": 240,
+   "oy": 432
+  },
+  "pipera": {
+   "w": 480,
+   "h": 440,
+   "n": 8,
+   "ox": 240,
+   "oy": 432
+  },
+  "ofendido": {
+   "w": 480,
+   "h": 440,
+   "n": 8,
+   "ox": 240,
+   "oy": 432
+  },
+  "director": {
+   "w": 640,
+   "h": 600,
+   "n": 9,
+   "ox": 320,
+   "oy": 592
+  },
+  "comercial": {
+   "w": 640,
+   "h": 600,
+   "n": 9,
+   "ox": 320,
+   "oy": 592
+  },
+  "galan": {
+   "w": 640,
+   "h": 600,
+   "n": 9,
+   "ox": 320,
+   "oy": 592
+  },
+  "envidioso": {
+   "w": 640,
+   "h": 600,
+   "n": 9,
+   "ox": 320,
+   "oy": 592
+  },
+  "pochos": {
+   "w": 640,
+   "h": 600,
+   "n": 9,
+   "ox": 320,
+   "oy": 592
+  },
+  "b_prensa": {
+   "w": 640,
+   "h": 720,
+   "n": 4,
+   "ox": 320,
+   "oy": 712
+  },
+  "b_consola": {
+   "w": 640,
+   "h": 720,
+   "n": 4,
+   "ox": 320,
+   "oy": 712
+  },
+  "b_gala": {
+   "w": 640,
+   "h": 720,
+   "n": 4,
+   "ox": 320,
+   "oy": 712
+  },
+  "b_pc": {
+   "w": 640,
+   "h": 720,
+   "n": 4,
+   "ox": 320,
+   "oy": 712
+  },
+  "b_remake": {
+   "w": 640,
+   "h": 720,
+   "n": 4,
+   "ox": 320,
+   "oy": 712
+  },
+  "zoom": {
+   "w": 928,
+   "h": 928,
+   "n": 6,
+   "ox": 464,
+   "oy": 464
+  },
+  "caras": {
+   "w": 320,
+   "h": 320,
+   "n": 8,
+   "ox": 160,
+   "oy": 320
+  },
+  "jefes": {
+   "w": 600,
+   "h": 600,
+   "n": 10,
+   "ox": 300,
+   "oy": 600
+  }
+ },
+ "images": [
+  "maletin",
+  "fps",
+  "sobre",
+  "pase",
+  "orbe",
+  "impacto",
+  "grito",
+  "aviso",
+  "mando",
+  "avion",
+  "bandera",
+  "p_dia1",
+  "p_pro",
+  "p_pobre",
+  "p_sanfroilan",
+  "p_chusma",
+  "retrato_gana1",
+  "retrato_gana2",
+  "retrato_gana3",
+  "retrato_gana4",
+  "goty_mano",
+  "retrato_pierde",
+  "phil",
+  "sasel_ira",
+  "f_consola",
+  "f_gala",
+  "f_bonus",
+  "f_remake",
+  "titulo",
+  "mapa",
+  "f_abella",
+  "av_remaster",
+  "av_remake",
+  "av_10",
+  "chip",
+  "av_premiere",
+  "av_anuncio",
+  "nota",
+  "estela"
+ ]
+}
