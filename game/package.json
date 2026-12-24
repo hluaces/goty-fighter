@@ -1,6 +1,6 @@
 {
   "name": "goty-fighter",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Juego web de peleas",
   "private": true,
   "type": "module",
