@@ -1,3 +1,4 @@
+import { decode, encode } from './code';
 import { describe, expect, test } from 'bun:test';
 import { Bag, makeRng } from './rng';
 import { STEP } from './clock';
@@ -630,3 +631,23 @@ test('balance: la gala la ve quien juega bien, y aporreando no se gana', () => {
   expect([good.seen > 0.7, mid.seen > 0.2, mid.seen < 0.97, good.wins > 0.85, mid.wins > 0.35, mid.wins < 0.88, weak.wins < 0.35]).toEqual(Array(7).fill(true));
   for (const k of MASHERS) expect(wins(0.05, 0, k)).toBeLessThan(0.05);
 }, 60000);
+
+test('el código de un enlace devuelve la misma partida', () => {
+  const r = new Run(3, DIFFICULTIES[2]); r.bet = r.winner; r.score = 8437;
+  r.graded.forEach((s, i) => r.phases.push({ stage: s.id, won: true, stats: { time: 0, maxCombo: 0, dealt: 0, hurt: 0 }, grades: { time: 0, maxCombo: 0, dealt: 0, hurt: 0 }, grade: 6 - i, points: 0 }));
+  r.gala = { won: true, points: 1000 };
+  for (let rest = 0; rest <= 100; rest++) {
+    r.bonus = { broken: 1 - (rest + 0.5) / 100, left: 0, perfect: !rest, points: 174 };
+    const code = encode(r, r.score), back = decode(code)!; expect(code).toMatch(/^[A-Za-z0-9]+$/);
+    expect(encode(back, back.score)).toBe(code); expect([back.grade, back.bet, back.betHit, back.score, back.difficulty.name, back.gala?.won, back.bonus?.perfect, back.phases.map((p) => p.grade)]).toEqual([r.grade, r.bet, true, 8437, r.difficulty.name, true, !rest, [6, 5, 4]]);
+  }
+  const lost = new Run(1); lost.over = true; lost.bet = lost.candidates.find((k) => k !== lost.winner)!; const back = decode(encode(lost, 0))!;
+  expect([back.over, back.betHit, back.bet, back.phases.length, back.bonus, back.gala, back.grade]).toEqual([true, false, lost.bet, 0, undefined, undefined, 0]);
+});
+test('todas las apuestas posibles caben en un enlace', () => {
+  for (let seed = 0; seed < 200; seed++) for (const bet of new Run(seed).candidates) { const r = new Run(seed); r.bet = bet; expect(decode(encode(r, 1))!.bet).toBe(bet); }
+});
+test('un enlace roto o manipulado no se lee', () => {
+  for (const t of ['', '1', '2.1.1.0.1.1.1.1.0.0.0.0', '1.3.1.0.1.1.1.1.0.0.0.0', '1.1.99.0.1.1.1.1.0.0.0.0', '1.1.1.0.1.8.1.1.0.0.0.0', '1.1.1.0.-1.1.1.1.0.0.0.0', '1.1.1.0.1.1.1.1.0.0.0.0.0', '<b>hola</b>']) expect(decode(btoa(t))).toBeUndefined();
+  expect(decode('%%%')).toBeUndefined();
+});

@@ -1,14 +1,14 @@
 /** Tarjeta de la partida para guardar o compartir. Se dibuja y se queda en el navegador, sin subir nada. */
 import { GRADES, RULES } from './core/config';
+import { encode } from './core/code';
 import type { Run } from './core/run';
-import { GRADE_COLORS } from './grades';
 import { hero } from './heroes';
-import { FONT } from './ui';
+import { FONT, GRADE_COLORS } from './theme';
 export const CARD = { w: 1200, h: 630 };
 /** Premio de la porra, ya escrito. */
 export const BONUS = `×${RULES.betBonus.toLocaleString('es-ES')}`;
 /** Nota final solo en cifras. El título de cada una sale de `levels`. */
-const SCORES = [...GRADES.slice(0, 5), '10/10', '11/10'];
+export const SCORES = [...GRADES.slice(0, 5), '10/10', '11/10'];
 /** Línea dorada de quien gana la fase secreta. */
 const AWARD = 'GOTY ENTREGADO EN MANO';
 /** En es-ES las cifras de cuatro dígitos solo llevan punto de millares si se fuerza. */
@@ -58,13 +58,8 @@ export function drawCard(run: Run, before: number, face: CanvasImageSource & { w
   return canvas;
 }
 export const pngFile = (canvas: HTMLCanvasElement) => new Promise<File | undefined>((ok) => canvas.toBlob((b) => ok(b ? new File([b], 'goty-fighter.png', { type: 'image/png' }) : undefined), 'image/png'));
-export const shareText = (run: Run) => [
-  `🥊 GOTY FIGHTER: ${num(run.score)} puntos`, `🏆 ${hero().levels[run.grade]}`,
-  `⭐ Nota final: ${SCORES[run.grade]} (${run.graded.map((s) => GRADES[run.result(s.id)?.grade ?? -1] ?? 'no jugada').join(' · ')})`,
-  ...(run.gala?.won ? [`🤝 ${AWARD}`] : []),
-  ...(run.bonus ? [`🖥️ ${extra(run)}`] : []),
-  `🎮 ${run.difficulty.name}`, `🔮 Porra: ${run.bet} ${run.betHit ? `✅ ${BONUS}` : '❌'}`,
-].join('\n');
+/** Enlace a la página de esta partida. La ruta lleva la nota, porque Discord elige la imagen sin leer el código. */
+export const shareLink = (run: Run, before: number) => new URL(`r/${run.grade}/?c=${encode(run, before)}`, location.href).href;
 
 /** Lo que permite el navegador con una imagen. Por http en red local no hay ni compartir ni portapapeles. */
 export const canShareImage = (file: File) => !!navigator.canShare?.({ files: [file] });
@@ -82,6 +77,6 @@ export async function copyText(text: string) {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* sin contexto seguro o sin permiso */ }
   const area = document.createElement('textarea'); area.value = text; area.readOnly = true; area.style.cssText = 'position:fixed;top:0;opacity:0;user-select:text;-webkit-user-select:text'; document.body.append(area); area.select(); area.setSelectionRange(0, text.length);
   const ok = document.execCommand('copy'); area.remove();
-  if (!ok) window.prompt('Copia tu puntuación:', text);
+  if (!ok) window.prompt('Copia tu enlace:', text);
   return ok;
 }

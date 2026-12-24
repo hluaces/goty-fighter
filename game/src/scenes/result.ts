@@ -4,7 +4,7 @@ import { getStyle, heroFace, image } from '../art';
 import { CONFIRM, passes } from '../input';
 import { hero } from '../heroes';
 import { casualAward } from '../phrases';
-import { BONUS, CARD, canCopyImage, canShareImage, copyImage, copyText, drawCard, num, pngFile, saveImage, shareImage, shareText } from '../share';
+import { BONUS, CARD, canCopyImage, canShareImage, copyImage, copyText, drawCard, num, pngFile, saveImage, shareImage, shareLink } from '../share';
 import { music, sfx } from '../sfx';
 import { G, winsLeft } from '../state';
 import { GREEN, H, W, htmlButton, txt } from '../ui';
@@ -14,7 +14,7 @@ export class Result extends Phaser.Scene {
   private choices: HTMLButtonElement[] = []; private cur = 0;
   constructor() { super('result'); }
   create() {
-    const r = G.run, before = r.score, hit = r.betHit; r.settle(); music('resultado');
+    const r = G.run, before = r.score, hit = r.betHit, link = shareLink(r, before); r.settle(); music('resultado');
     image(this, 'f_abella', W / 2, H / 2, W).setTint(0x3a3a48);
     const st = getStyle(), face = this.textures.get(`${st}_${r.gala?.won ? hero().faces.award : heroFace(!r.over)}`).getSourceImage() as HTMLImageElement;
     const canvas = drawCard(r, before, face, st === 'px'), file = pngFile(canvas);
@@ -37,7 +37,7 @@ export class Result extends Phaser.Scene {
       this.tweens.add({ targets: card, scale, angle: 0, duration: 220, ease: 'Cubic.out' }); this.cameras.main.flash(220); sfx('foto');
       // Quien gana sin ver la fase secreta se entera de que existe.
       const n = winsLeft(); if (!r.over && !r.gala) txt(this, W / 2, 531, `FALTA UN RIVAL. SACA UN ${GRADES[SECRET.grade]}, O UN ${GRADES[SECRET.bet]} CON LA PORRA ACERTADA, O GANA ${n === 1 ? 'UNA VEZ' : `${n} VECES`} MÁS`, 17, '#ffd54a');
-      void file.then((f) => { if (this.sys.isActive() && G.run === r) this.buttons(f, shareText(r)); });
+      void file.then((f) => { if (this.sys.isActive() && G.run === r) this.buttons(f, link); });
     };
     // Margen para que la pulsación que cierra la pantalla anterior no salte esta.
     this.time.delayedCall(500, () => {
@@ -58,12 +58,12 @@ export class Result extends Phaser.Scene {
     if (CONFIRM.includes(e.code) && (e.code === 'KeyQ' || !(document.activeElement instanceof HTMLButtonElement))) this.choices[this.cur]!.click();
   }
   private again() { this.scene.start('porra'); }
-  private buttons(file: File | undefined, text: string) {
+  private buttons(file: File | undefined, link: string) {
     const list: [string, number, (b: HTMLButtonElement) => unknown][] = [];
     if (file && canShareImage(file)) list.push(['COMPARTIR', 0xc0392b, async (b) => { try { await shareImage(file); } catch (e) { if ((e as Error).name !== 'AbortError') b.textContent = 'NO SE PUDO'; } }]);
     if (file && canCopyImage()) list.push(['COPIAR IMAGEN', 0xc0392b, async (b) => { try { await copyImage(file); b.textContent = 'IMAGEN COPIADA'; } catch { b.textContent = 'NO SE PUDO'; } }]);
     if (file) list.push(['GUARDAR IMAGEN', 0x2b3550, () => saveImage(file)]);
-    list.push(['COPIAR PARA DISCORD', 0x5865f2, async (b) => { if (await copyText(text)) b.textContent = 'TEXTO COPIADO'; }], ['OTRA VEZ', GREEN, () => this.again()]);
+    list.push(['COPIAR PARA DISCORD', 0x5865f2, async (b) => { if (await copyText(link)) b.textContent = 'ENLACE COPIADO'; }], ['OTRA VEZ', GREEN, () => this.again()]);
     // Con los cinco botones se estrechan para caber en la fila.
     const step = Math.min(228, (W - 16) / list.length);
     this.choices = list.map(([label, color, fn], i) => htmlButton(this, W / 2 + (i - (list.length - 1) / 2) * step, 482, step - 16, 60, label, (b) => { b.blur(); sfx('ok'); void fn(b); }, color).node as HTMLButtonElement);

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { drawLogo } from '../logo';
 import { audio, loadSounds, music, sfx } from '../sfx';
-import { FONT, H, W, txt } from '../ui';
+import { FONT } from '../theme';
+import { H, W, txt } from '../ui';
 import { getStyle, hasArt, image, loadArt, setStyle, setupArt } from '../art';
 import { CONFIRM } from '../input';
 import { installHint } from '../pantalla';

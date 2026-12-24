@@ -316,10 +316,10 @@ const tiradores = () => guard('tiradores', PC, async (g) => {
 });
 const invocacion = () => guard('sasel', PC, async (g) => {
   const { p, on, shot, ev } = g, st = () => state(ev)(); let a, b; await toFight(g);
-  await ev(() => { window.bonus.G.run.power = 200; window.bonus.normal = true; }); await p.waitForTimeout(60); a = await st(); await p.keyboard.press('Digit2'); await on('summon');
+  await ev(() => { window.bonus.G.run.power = 200; }); await p.waitForTimeout(60); a = await st(); await p.keyboard.press('Digit2'); await on('summon');
 
-  await p.waitForFunction(() => window.bonus.game.scene.getScene('summon').t > 9, null, { timeout: 32000 }); await shot('7-invoca-zoom');
-  await p.waitForFunction(() => window.bonus.game.scene.getScene('summon').t > 20.6, null, { timeout: 32000 }); await shot('8-invoca-sasel');
+  await p.waitForFunction(() => window.bonus.game.scene.getScene('summon').t > 7.2, null, { timeout: 32000 }); await shot('7-invoca-zoom');
+  await p.waitForFunction(() => window.bonus.game.scene.getScene('summon').t > 16.5, null, { timeout: 32000 }); await shot('8-invoca-sasel');
   await p.waitForFunction(() => window.bonus.G.run.power < 100, null, { timeout: 32000 }); b = await st(); await shot('9-tras-sasel');
   check(a.time - b.time < 0.5, 'la invocación completa no gasta reloj'); check(b.power < 100 && a.hp - b.hp >= 180, 'Sasel cuesta dos cargas y pega 180');
   await inFight(p, '(f) => f.c.storm > 0 && f.c.storm < 3.9'); await shot('9-tormenta'); check((await st()).hp <= b.hp - 10, 'los rayos siguen pegando tras la invocación');
@@ -331,7 +331,7 @@ const remates = () => guard('remates', PC, async (g) => {
   await p.keyboard.press('Numpad1'); await inFight(p, '(f) => f.c.done'); await p.waitForTimeout(1800); check(await ev(() => window.bonus.game.scene.getScene('fight').mode === 'freeze'), 'Phil termina su escena antes de la victoria'); await shot('1-phil');
   await inFight(p, '(f) => f.mode === "end"'); await p.waitForTimeout(700); await shot('2-phil-victoria'); await on('victory');
   await ev(() => { window.bonus.G.run.stageIndex = 1; window.bonus.game.scene.getScene('victory').scene.start('fight'); }); await on('fight'); await g.playing();
-  await ev(() => { window.quiet(); window.bonus.G.run.power = 200; window.bonus.game.scene.getScene('fight').c.hp = 5; window.bonus.normal = true; }); await p.waitForTimeout(100); await p.keyboard.press('Digit2'); await on('summon'); await p.waitForTimeout(500); await p.keyboard.press('Enter'); await p.waitForTimeout(250); check(await ev(() => { const s = window.bonus.game.scene.getScene('summon'); return window.bonus.game.scene.isActive('summon') && s.t > 18 && !s.world.visible && s.sasel.y > 200; }), 'saltar la invocación lleva directo a Sasel'); await shot('3-salto'); await p.waitForTimeout(200); await p.keyboard.press('Enter');
+  await ev(() => { window.quiet(); window.bonus.G.run.power = 200; window.bonus.game.scene.getScene('fight').c.hp = 5; }); await p.waitForTimeout(100); await p.keyboard.press('Digit2'); await on('summon'); await p.waitForTimeout(500); await p.keyboard.press('Enter'); await p.waitForTimeout(250); check(await ev(() => { const s = window.bonus.game.scene.getScene('summon'); return window.bonus.game.scene.isActive('summon') && s.t > 14.5 && !s.world.visible && s.sasel.y > 200; }), 'saltar la invocación lleva directo a Sasel'); await shot('3-salto'); await p.waitForTimeout(200); await p.keyboard.press('Enter');
   await inFight(p, '(f) => f.c.done'); check(await ev(() => { const f = window.bonus.game.scene.getScene('fight'); return f.mode === 'freeze' && f.bubble?.list[0].text === '-5'; }), 'el daño de Sasel se ve antes de la victoria'); await p.waitForTimeout(300); await shot('3-sasel');
   await inFight(p, '(f) => f.mode === "end"'); await on('victory'); check(await ev(() => window.bonus.G.run.phases.length === 2), 'cada remate apunta una sola fase');
 });
@@ -359,6 +359,16 @@ const ganar = () => guard('fases', { ...PC, permissions: ['clipboard-read', 'cli
   const r = await ev(() => ({ score: window.bonus.G.run.score, n: window.bonus.G.run.phases.length })); check(r.n === 3 && Math.abs(r.score - base * 1.25) < 1, 'tres fases y el bonus llegan al final y la porra acertada multiplica');
   await hasLabel(p, 'GUARDAR IMAGEN'); await p.waitForTimeout(400); await shot('final'); check((await card(g, 'fases')) === '1200x630', 'la tarjeta se guarda a 1200x630');
   await press(g, 'COPIAR IMAGEN'); await hasLabel(p, 'IMAGEN COPIADA'); check(await ev(async () => (await navigator.clipboard.read())[0].types.includes('image/png')), 'la imagen llega al portapapeles');
+  await press(g, 'COPIAR PARA'); await hasLabel(p, 'ENLACE COPIADO'); const link = await ev(() => navigator.clipboard.readText()), run = await ev(() => ({ grade: window.bonus.G.run.grade, score: window.bonus.G.run.score }));
+  check(new RegExp(`/r/${run.grade}/\\?c=[A-Za-z0-9]+$`).test(link), 'para Discord se copia un enlace con la nota y el código');
+  for (const [size, viewport] of [['pc', { width: 1280, height: 720 }], ['movil', { width: 390, height: 844 }]]) {
+    const q = await (await br.newContext({ viewport })).newPage(), bad = []; q.on('pageerror', (e) => bad.push(String(e))); q.on('response', (r) => r.status() >= 400 && bad.push(r.url()));
+    await q.goto(link); const label = await q.locator('#tarjeta canvas').getAttribute('aria-label'); await q.screenshot({ path: `shots/fases-enlace-${size}.png` });
+    check(label.includes(`${run.score.toLocaleString('es-ES', { useGrouping: true })} puntos`) && !bad.length, `el enlace enseña la misma partida en ${size}`);
+    check(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `la tarjeta del enlace cabe en ${size}`);
+    if (size === 'pc') { check(/^\d+\/10: /.test(await q.locator('meta[property="og:title"]').getAttribute('content')), 'la página de la nota lleva su título'); const im = await q.request.get(new URL(`../${run.grade}.jpg`, link.split('?')[0]).href); check(im.ok() && im.headers()['content-type'] === 'image/jpeg', 'la imagen de la nota existe'); await q.goto(link.split('?')[0]); check(/falta un trozo/.test(await q.locator('#tarjeta').textContent()), 'un enlace sin código lo dice'); await q.locator('a').click(); await q.waitForSelector('#g canvas'); check(true, 'desde el enlace se llega al juego'); }
+    await q.context().close();
+  }
   await p.keyboard.press('Enter'); await on('porra'); check(await ev(() => window.bonus.G.run.score === 0 && window.bonus.G.run.power === 0), 'repetir empieza de cero'); check(await ev(() => !window.bonus.game.textures.exists('tarjeta')), 'la tarjeta se borra al salir');
 });
 const perder = () => guard('derrota', PC, async (g) => {
@@ -369,7 +379,7 @@ const perder = () => guard('derrota', PC, async (g) => {
   await ev(() => { window.bonus.game.scene.getScene('fight').c.time = 0.05; }); await on('victory'); await p.waitForTimeout(1000); await p.keyboard.press('Enter'); await steps(p); await p.waitForTimeout(250); await shot('1-notas'); await p.keyboard.press('KeyW');
   await on('result'); check(await ev(() => window.bonus.G.run.phases.length === 1 && window.bonus.G.run.over), 'perder la primera fase lleva al final'); await p.waitForTimeout(2300); await shot('2-porra'); await p.keyboard.press('KeyE'); await hasLabel(p, 'OTRA VEZ'); const picked = () => ev(() => document.activeElement.textContent); check((await picked()) === 'OTRA VEZ', 'la tarjeta llega con OTRA VEZ elegido'); await p.keyboard.press('ArrowLeft'); check((await picked()) === 'COPIAR PARA DISCORD', 'las flechas recorren los botones'); await p.waitForTimeout(150); await shot('2b-teclado'); await p.keyboard.press('ArrowRight');
   await hasLabel(p, 'GUARDAR IMAGEN'); await p.waitForTimeout(400); await shot('3-final'); check(!(await labels(p)).some((t) => /COMPARTIR|COPIAR IMAGEN/.test(t)), 'sin contexto seguro no se ofrece compartir la imagen');
-  check((await card(g, 'derrota')) === '1200x630', 'sin contexto seguro la tarjeta se guarda igual'); await press(g, 'COPIAR PARA'); await hasLabel(p, 'TEXTO COPIADO'); check(true, 'sin contexto seguro el texto se copia igual');
+  check((await card(g, 'derrota')) === '1200x630', 'sin contexto seguro la tarjeta se guarda igual'); await press(g, 'COPIAR PARA'); await hasLabel(p, 'ENLACE COPIADO'); check(true, 'sin contexto seguro el enlace se copia igual');
 });
 /** Móvil en estilo retro, con notas puestas a mano y un `navigator.share` simulado. */
 const compartir = () => guard('tarjeta', MOVIL, async (g) => {
