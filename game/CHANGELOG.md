@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/hluaces/goty-fighter/compare/v1.0.0...v1.1.0) (2026-12-24)
+
+
+### Features
+
+* especiales más escasos y sin texto en Phil ([d5a5ccf](https://github.com/hluaces/goty-fighter/commit/d5a5ccf196255ca506a6d9a6b791d06d1fb2d7de))
+* nivel en la tarjeta y saltar a Sasel ([6a8f21f](https://github.com/hluaces/goty-fighter/commit/6a8f21fe25672f53eaedbc1cdb47cee62d87d990))
+
+
+### Bug Fixes
+
+* llamar luenguken al orbe en los textos ([a6ff9e5](https://github.com/hluaces/goty-fighter/commit/a6ff9e5ec5ad985aabd07e8b51c999de89c26cdc))
+
 ## 1.0.0 (2026-12-24)
 
 
