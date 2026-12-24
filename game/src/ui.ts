@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { FONT } from './theme';
 export const W = 960, H = 540, GROUND = 456;
-export const GREEN = 0x107c10;
+export const GREEN = 0x107c10, PURPLE = 0x8a1fd1;
 
 export function txt(s: Phaser.Scene, x: number, y: number, t: string, size = 24, color = '#fff', wrap = 0) {
   return s.add.text(x, y, t, { fontFamily: FONT, fontSize: size, color, stroke: '#000', strokeThickness: Math.max(3, size / 7), align: 'center', wordWrap: wrap ? { width: wrap } : undefined }).setOrigin(0.5);

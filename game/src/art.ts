@@ -8,7 +8,11 @@ const M = meta as { sheets: Record<string, Sheet>; images: string[] };
 const KEY = 'bonus-estilo';
 let style: Style = (() => { try { return localStorage.getItem(KEY) === 'px' ? 'px' : 'hd'; } catch { return 'hd'; } })();
 export const getStyle = () => style;
-export function setStyle(s: Style) { style = s; try { localStorage.setItem(KEY, s); } catch { /* modo privado */ } }
+function setStyle(s: Style) { style = s; try { localStorage.setItem(KEY, s); } catch { /* modo privado */ } }
+/** Pasa al otro estilo. La escena tiene que reiniciarse para cargarlo. */
+export const swapStyle = () => setStyle(style === 'hd' ? 'px' : 'hd');
+/** Estilo al que lleva el botón de cambiar, no el que se está viendo. */
+export const otherStyle = () => (style === 'hd' ? 'RETRO' : 'HD');
 const K = { hd: 0.5, px: 2 };
 export function loadArt(s: Phaser.Scene) {
   const st = style, d = st === 'hd' ? 1 : 4;

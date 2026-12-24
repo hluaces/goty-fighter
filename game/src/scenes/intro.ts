@@ -2,8 +2,8 @@ import Phaser from 'phaser';
 import { drawLogo } from '../logo';
 import { audio, loadSounds, music, sfx } from '../sfx';
 import { FONT } from '../theme';
-import { H, W, txt } from '../ui';
-import { getStyle, hasArt, image, loadArt, setStyle, setupArt } from '../art';
+import { H, PURPLE, W, txt } from '../ui';
+import { hasArt, image, loadArt, otherStyle, setupArt, swapStyle } from '../art';
 import { CONFIRM } from '../input';
 import { installHint } from '../pantalla';
 import { G } from '../state';
@@ -14,7 +14,7 @@ const MENU = [
   { label: () => 'ENTRENAMIENTO', x: 375, y: 438, w: 260 },
   { label: () => 'CRÉDITOS', x: 150, y: 490, w: 220 },
   { label: () => `SONIDO: ${soundOn() ? 'SÍ' : 'NO'}`, x: 375, y: 490, w: 230 },
-  { label: () => `GRÁFICOS: ${getStyle() === 'hd' ? 'REMAKE' : 'ORIGINAL'}`, x: 645, y: 490, w: 290 },
+  { label: () => `PONER GRÁFICOS ${otherStyle()}`, x: 662, y: 490, w: 316 },
 ];
 /** Opciones de cada fila, para moverse con las flechas. */
 const ROWS = [[0, 1], [2, 3, 4]];
@@ -69,7 +69,7 @@ export class Intro extends Phaser.Scene {
   }
   private choose(i: number) {
     if (i === 3) { toggleSound(); this.mark(3); sfx('ok'); return; }
-    if (i === 4) { sfx('ok'); setStyle(getStyle() === 'hd' ? 'px' : 'hd'); this.scene.restart({ titulo: true, cur: 4 }); return; }
+    if (i === 4) { sfx('ok'); swapStyle(); this.scene.restart({ titulo: true, cur: 4 }); return; }
     sfx('ok'); if (i === 1) { G.tutorial = true; this.scene.start('fight', { title: true }); } else this.scene.start(i ? 'credits' : 'select');
   }
   /** Va al compás de la sintonía: crece hasta 2,1 s, calla y da el golpe final. El rótulo sale del negro, un brillo lo sube de abajo arriba y destella con el golpe. */
@@ -103,6 +103,8 @@ export class Intro extends Phaser.Scene {
     this.tweens.add({ targets: b, scale: 1, alpha: 1, delay: 330, duration: 200, ease: 'Cubic.in', onComplete: () => {
       sfx('segment'); this.cameras.main.flash(180); this.cameras.main.shake(220, 0.015);
       txt(this, 262, 392, 'EDICIÓN HUMILDE', 30, '#9be89b').setAngle(-3);
+      // El cambio de gráficos lleva fondo de botón para que no parezca un dato.
+      const look = MENU[4]!; this.add.rectangle(look.x, look.y, look.w, 42, PURPLE).setStrokeStyle(3, 0xffffff);
       this.items = MENU.map(({ label, x, y, w }, i) => {
         // En la fila de abajo la zona llega al borde para que el dedo acierte en un móvil.
         this.add.zone(x, i > 1 ? 502 : y, w, i > 1 ? 76 : 52).setName(String(i)).setInteractive({ useHandCursor: true }).on('pointerover', () => { if (this.cur !== i) this.mark(i); });

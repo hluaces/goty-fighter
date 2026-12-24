@@ -2,10 +2,10 @@ import Phaser from 'phaser';
 import { Bag } from '../core/rng';
 import { hero } from '../heroes';
 import { LOCKED, ROSTER } from '../phrases';
-import { getStyle, image, loadArt, play, setStyle, setupArt, sprite } from '../art';
+import { image, loadArt, otherStyle, play, setupArt, sprite, swapStyle } from '../art';
 import { loadSounds, music, sfx } from '../sfx';
 import { CONFIRM } from '../input';
-import { GREEN, H, W, button, txt } from '../ui';
+import { GREEN, PURPLE, H, W, button, txt } from '../ui';
 const COLS = 5;
 /** Salida y destino. Son puntos inventados, en un parque y en el monte. */
 const HOME = { x: 355, y: 262 }, AWAY = { x: 800, y: 215 };
@@ -36,9 +36,9 @@ export class Select extends Phaser.Scene {
     const cursor = this.add.rectangle(0, 0, 78, 74).setStrokeStyle(5, 0xff3b30);
     this.tweens.add({ targets: cursor, alpha: 0.35, duration: 220, yoyo: true, repeat: -1 });
     const name = txt(this, 144, 405, '', 32, '#fff', 270), sub = txt(this, 144, 468, '', 18, '#ffd54a', 270);
-    const swap = () => { if (this.busy) return; setStyle(getStyle() === 'hd' ? 'px' : 'hd'); this.scene.restart(); };
-    button(this, 816, 412, 240, 64, `CAMBIAR GRÁFICOS\n${getStyle() === 'hd' ? 'REMASTER DEL REMAKE' : 'ORIGINAL'}`, swap, 0x2b3550);
-    txt(this, 816, 474, '← ↑ ↓ →   ENTER', 17, '#9fc0ff');
+    const swap = () => { if (this.busy) return; swapStyle(); this.scene.restart(); };
+    button(this, 816, 412, 240, 64, `PONER GRÁFICOS\n${otherStyle()}`, swap, PURPLE);
+    txt(this, 816, 474, '← ↑ ↓ →   ENTER   V: GRÁFICOS', 17, '#9fc0ff');
     txt(this, W - 12, H - 14, '© OpenStreetMap contributors', 13, '#c8d4ee').setOrigin(1, 0.5);
     const move = (i: number) => {
       this.card?.destroy(); this.card = undefined; this.cur = i; cursor.setPosition(cells[i]!.x, cells[i]!.y);
