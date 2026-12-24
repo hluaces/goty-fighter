@@ -45,7 +45,7 @@ export class Porra extends Phaser.Scene {
     };
     const next = button(this, W / 2, 440, 340, 70, '', confirm, 0xc0392b);
     // `tactil` lo pone `sonido.ts` al primer toque.
-    if (!matchMedia('(pointer: coarse)').matches && !document.body.classList.contains('tactil')) txt(this, W / 2, 506, onGamepad() ? `Cruceta o palanca moverse   A saltar   X golpe   Y orbe   B ${hero().moves.shoryu.name.toLowerCase()}   LB Ultra 1   RB Ultra 2` : `← → moverse   ↑ saltar   ↓ agacharse   Q golpe   W orbe   E ${hero().moves.shoryu.name.toLowerCase()}   1 Ultra 1   2 Ultra 2`, 17, '#aab');
+    if (!matchMedia('(pointer: coarse)').matches && !document.body.classList.contains('tactil')) txt(this, W / 2, 506, onGamepad() ? `Cruceta o palanca moverse   A saltar   X golpe   Y ${hero().moves.orb.name.toLowerCase()}   B ${hero().moves.shoryu.name.toLowerCase()}   LB Ultra 1   RB Ultra 2` : `← → moverse   ↑ saltar   ↓ agacharse   Q golpe   W ${hero().moves.orb.name.toLowerCase()}   E ${hero().moves.shoryu.name.toLowerCase()}   1 Ultra 1   2 Ultra 2`, 17, '#aab');
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
       if (e.repeat || step === 2) return;
       const { sel, cells } = rows[step]!, d = { ArrowLeft: -1, ArrowRight: 1 }[e.code], jump = { ArrowUp: -3, ArrowDown: 3 }[e.code];

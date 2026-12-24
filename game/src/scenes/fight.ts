@@ -118,7 +118,7 @@ export class Fight extends Phaser.Scene {
     return ([
       [K.go, `Eres ${hero().name}. Camina hasta el edificio`, 'Aquí no hay reloj. Tómate tu tiempo.', boss],
       [K.punch, near ? `Golpea. Tu nota sube arriba a la izquierda${card ? '' : ` (${Math.min(3, c.marks)}/3)`}` : 'Acércate al edificio y golpéalo', 'Pégale tres veces seguidas.', boss],
-      [K.orb, 'Lanza el ORBE y revienta la nota', touch ? 'Cuanto más alta la nota, más daño.\nCon gesto pega más: gira el pulgar de ▼ a ▶ y pulsa ESPECIAL.' : `Cuanto más alta la nota, más daño.\nCon gesto pega más: ↓, después ↓ y → a la vez, después solo → y ${K.punch}.`, boss],
+      [K.orb, `Lanza el ${hero().moves.orb.name} y revienta la nota`, touch ? 'Cuanto más alta la nota, más daño.\nCon gesto pega más: gira el pulgar de ▼ a ▶ y pulsa ESPECIAL.' : `Cuanto más alta la nota, más daño.\nCon gesto pega más: ↓, después ↓ y → a la vez, después solo → y ${K.punch}.`, boss],
       [K.punch, '¡Un PIPERO por detrás! Gírate y pégale', 'Saldrá volando contra el edificio.', foe && [foe.x, 230]],
       [K.down, '¡Un GRITO por lo alto! Mantén abajo', 'Si no te levantas, te pasará por encima.', shot && [Math.max(30, shot.x), 240]],
       [K.low, '¡Un MALETÍN por el suelo! Devuélvelo de una patada', touch ? 'Gírate hacia él, mantén ▼ y pulsa GOLPE cuando llegue.' : `Gírate hacia él, mantén ↓ y pulsa ${K.punch} cuando llegue.`, shot && [Math.max(30, shot.x), 330]],
