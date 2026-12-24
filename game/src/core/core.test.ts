@@ -279,9 +279,13 @@ describe('barra de especial', () => {
     expect(R.saselDmg + (R.storm.dmg * R.storm.time) / R.storm.every).toBeGreaterThan(2 * R.philDmg * 1.5);
     for (const d of DIFFICULTIES) for (const s of [...STAGES, GALA]) { const r = only(s.id, 1, d); r.power = 300; const c = new Combat(r); c.invoke(); expect(c.hp).toBeGreaterThan(0); }
   });
-  test('avisa al completar cada carga, tiene tope y pasa a la fase siguiente', () => {
+  test('avisa al completar cada carga, tiene tope y se vacía en la fase siguiente', () => {
     const { r, c } = fresh(); r.power = 99; c.punch(near); expect(c.drain().filter((e) => e.t === 'charged')).toEqual([{ t: 'charged', n: 1 }]);
-    r.power = 199; hit(c); expect([r.power, c.charges]).toEqual([200, 2]); expect(new Combat(r).charges).toBe(2);
+    r.power = 199; hit(c); expect([r.power, c.charges]).toEqual([200, 2]); const next = new Run(1); next.power = 200; expect([next.advance(), next.power]).toEqual([true, 0]);
+  });
+  test('en MUY TÉCNICO carga más despacio', () => { const power = (d: (typeof DIFFICULTIES)[number]) => { const r = only('prensa', 1, d); new Combat(r).punch(near); return r.power; }; expect(power(DIFFICULTIES[2]) / power(DIFFICULTIES[1])).toBeCloseTo(DIFFICULTIES[2].charge); expect(DIFFICULTIES[2].charge).toBeLessThan(1); });
+  test('los gritos y las notas aguantan a Phil, a Sasel y a su tormenta', () => {
+    for (const art of ['grito', 'nota', 'mando']) for (const act of ['useSuper', 'invoke'] as const) { const { r, c } = fresh(); Object.assign(c, { nextFoe: 99, nextShot: 99, drops: [], guestCame: true }); r.power = 200; c.addShot(art); expect(c[act]()).toBe(true); if (act === 'invoke') run(c, R.storm.every + 0.05, { x: 640, y: 400, facing: 1 }); expect(c.shots.length).toBe(art === 'mando' ? 0 : 1); }
   });
 });
 describe('combo y nota', () => {
@@ -398,8 +402,8 @@ describe('fase de bonus', () => {
     const { r, c } = pc(); run(c, 5); Object.assign(c, { hp: 1, lowest: 1 }); const before = r.score; hit(c); expect(c.done).toBe(true);
     const b = r.bonus!; expect([b.perfect, b.broken, b.points]).toEqual([true, 1, r.score]); expect(r.score - before).toBe(Math.round(0.5 * 1) + Math.round(R.bonus.perfect + b.left * R.bonus.second));
   });
-  test('la barra se gasta pero no se llena, y los movimientos no dan puntos', () => {
-    const { r, c } = pc(150); for (let i = 0; i < 4; i++) hit(c); run(c, 0.7); const before = r.score; c.marks = 0; c.special(near, true); run(c, 0.5); expect(r.power).toBe(150); expect(r.score - before).toBe(R.orb.chip * R.pts.hp);
+  test('la barra se gasta y se llena, y los movimientos no dan puntos', () => {
+    const { r, c } = pc(150); for (let i = 0; i < 4; i++) hit(c); run(c, 0.7); const before = r.score; c.marks = 0; c.special(near, true); run(c, 0.5); expect(r.power).toBeGreaterThan(150); r.power = 150; expect(r.score - before).toBe(R.orb.chip * R.pts.hp);
     c.useSuper(); expect([r.power, c.maxHp - c.hp >= R.philDmg]).toEqual([50, true]);
   });
   test('la partida sigue después y la nota final solo cuenta las tres fases', () => {
@@ -540,12 +544,12 @@ test('una partida nueva empieza limpia', () => {
   const b = fresh(); expect([b.r.score, b.r.power, b.c.marks, b.c.foes.length]).toEqual([0, 0, 0, 0]);
 });
 
-/** Jugador simulado. `gap` es cada cuánto decide y `aim` la frecuencia con la que ve venir el peligro. `keys` son los botones que usa: J golpe, K orbe, W gancho, L especiales, P solo Phil y C siempre agachado. Con B gasta los especiales también en el bonus. Con `secret` juega también la gala, gane o pierda las demás. Sin reflejos (`aim` 0) aporrea los suyos por turnos, ya pegado al objetivo. */
+/** Jugador simulado. `gap` es cada cuánto decide y `aim` la frecuencia con la que ve venir el peligro. `keys` son los botones que usa: J golpe, K orbe, W gancho, L especiales, P solo Phil y C siempre agachado. Con `secret` juega también la gala, gane o pierda las demás. Sin reflejos (`aim` 0) aporrea los suyos por turnos, ya pegado al objetivo. */
 function bot(seed: number, gap: number, aim: number, keys = 'JKWL', d: (typeof DIFFICULTIES)[number] = DIFFICULTIES[1], secret = false) {
   const r = new Run(seed * 7919 * 65537, d), rnd = makeRng(seed + 99), has = (k: string) => keys.includes(k), used = { orb: 0, shoryu: 0, low: 0, duck: 0, phil: 0, sasel: 0 };
   if (secret) r.addGala();
   for (let s = 0; s < r.stages.length && (secret || !r.over); s++) {
-    r.stageIndex = s; const c = new Combat(r), save = r.stage.id === 'bonus' && !has('B'), h: Hero = { x: aim ? 180 : 640, y: 0, facing: 1, low: has('C') }; let next = 0.5, clock = 0, vy = 0, duck = 0, turn = 0;
+    r.stageIndex = s; r.power = 0; const c = new Combat(r), h: Hero = { x: aim ? 180 : 640, y: 0, facing: 1, low: has('C') }; let next = 0.5, clock = 0, vy = 0, duck = 0, turn = 0;
     const rise = () => { if (!c.shoryu(h)) return false; used.shoryu++; vy = R.shoryu.speed; h.y = 0.01; h.low = false; return true; };
     while (!c.done) {
       c.tick(STEP, h); clock += STEP; c.drain();
@@ -562,9 +566,8 @@ function bot(seed: number, gap: number, aim: number, keys = 'JKWL', d: (typeof D
       // Las notas se ven venir de lejos y no se golpean.
       const note = c.shots.find((k) => k.art === 'nota' && h.x - k.x > 40 && h.x - k.x < 220);
       if (note && !h.y && rnd() < aim) { if (note.y > 100) { h.low = true; duck = 0.6; } else { vy = 660; h.y = 0.01; } }
-      else if (has('B') && r.stage.id === 'bonus' && c.canPhil && !c.canInvoke) { c.useSuper(); used.phil++; }
-      else if (has('P') && !save && c.canPhil) { c.useSuper(); used.phil++; }
-      else if (has('L') && !save && c.canInvoke) { c.invoke(); used.sasel++; } else if (has('L') && !save && c.canPhil && c.hp <= R.philDmg) { c.useSuper(); used.phil++; }
+      else if (has('P') && c.canPhil) { c.useSuper(); used.phil++; }
+      else if (has('L') && c.canInvoke) { c.invoke(); used.sasel++; } else if (has('L') && c.canPhil && c.hp <= R.philDmg) { c.useSuper(); used.phil++; }
       else if (shot && rnd() < aim) {
         h.facing = shot.x < h.x ? -1 : 1;
         // Lo alto se esquiva la mitad de las veces y lo que va por el suelo pide patada.
@@ -582,7 +585,7 @@ function bot(seed: number, gap: number, aim: number, keys = 'JKWL', d: (typeof D
 function camper(seed: number, x: number, low: boolean, keys: string, d: (typeof DIFFICULTIES)[number]) {
   const r = new Run(seed * 7919 * 65537, d), h: Hero = { x, y: 0, facing: -1, low };
   for (let s = 0; s < STAGES.length && !r.over; s++) {
-    r.stageIndex = s; const c = new Combat(r);
+    r.stageIndex = s; r.power = 0; const c = new Combat(r);
     while (!c.done) { c.tick(STEP, h); c.drain(); if (keys.includes('L') && !c.invoke()) c.useSuper(); if (keys.includes('K') && c.marks === R.maxMarks) c.special({ ...h, facing: 1 }); c.punch(h); }
   }
   return !r.over;
@@ -599,7 +602,7 @@ const MASHERS = ['J', 'K', 'W', 'JC', 'JCL', 'JKL', 'JWL', 'JKWL'];
 test('balance: jugar bien gana y aporrear un botón no', () => {
   const many = (...a: [number, number, string?, (typeof DIFFICULTIES)[number]?]) => Array.from({ length: 120 }, (_, s) => bot(s, ...a));
   const wins = (xs: ReturnType<typeof bot>[]) => xs.filter((g) => g.won).length / xs.length;
-  if (process.env.BALANCE) for (const d of DIFFICULTIES) for (const [g, a, k] of [[0.25, 1, 'JKWL'], [0.3, 0.95, 'JKWL'], [0.3, 0.95, 'JKWLB'], [0.45, 0.8, 'JKWLB'], [0.6, 0.6, 'JKWLB'], [0.3, 0.95, 'JKL'], [0.3, 0.95, 'JWL'], [0.45, 0.8, 'JKWL'], [0.6, 0.6, 'JKWL'], [0.9, 0.4, 'JKWL'], ...MASHERS.map((m) => [0.05, 0, m] as const)] as const) {
+  if (process.env.BALANCE) for (const d of DIFFICULTIES) for (const [g, a, k] of [[0.25, 1, 'JKWL'], [0.3, 0.95, 'JKWL'], [0.3, 0.95, 'JKL'], [0.3, 0.95, 'JWL'], [0.45, 0.8, 'JKWL'], [0.6, 0.6, 'JKWL'], [0.9, 0.4, 'JKWL'], ...MASHERS.map((m) => [0.05, 0, m] as const)] as const) {
     const xs = many(g, a, k, d), at = (v: number[]) => [0.1, 0.5, 0.9].map((q) => v.sort((p, w) => p - w)[Math.floor(v.length * q)] ?? '-').join('/'), won = xs.flatMap((x) => x.phases.filter((p) => p.won));
     console.log(d.name.slice(0, 6), g, a, k, 'gana', wins(xs).toFixed(2), 'fases', (won.length / xs.length).toFixed(1), 'puntos', at(xs.map((x) => x.score)), 'total', at(xs.map((x) => x.grade)), 'por fase', GRADED.map((s) => (won.filter((p) => p.stage === s.id).length / xs.length).toFixed(2)).join('/'), 'nota remake', at(won.filter((p) => p.stage === 'remake').map((p) => p.grade)), 'bonus', (xs.filter((x) => x.bonus?.perfect).length / Math.max(1, xs.filter((x) => x.bonus).length)).toFixed(2), at(xs.flatMap((x) => x.bonus?.points ?? [])), 'fase', at(won.map((p) => p.grade)), ...METRICS.map(({ id }) => `${id} ${at(won.map((p) => Math.round(p.stats[id])))}`), 'usa', ...Object.keys(xs[0]!.used).map((u) => `${u} ${(xs.reduce((t, x) => t + x.used[u as 'orb'], 0) / xs.length).toFixed(1)}`));
   }
@@ -614,7 +617,7 @@ test('balance: jugar bien gana y aporrear un botón no', () => {
   for (const k of MASHERS) expect(wins(many(0.05, 0, k))).toBeLessThan(0.05);
   // MUY TÉCNICO cuesta incluso jugando bien.
   const hard = (gap: number, aim: number, keys?: string) => wins(many(gap, aim, keys, DIFFICULTIES[2])), pro = hard(0.3, 0.95), fair = hard(0.45, 0.8);
-  expect([pro > 0.6, pro < 0.85, fair > 0.02, fair < 0.3, hard(0.6, 0.6) < 0.05, hard(0.05, 0, 'JKL') < 0.02]).toEqual(Array(6).fill(true));
+  expect([pro > 0.3, pro < 0.55, hard(0.1, 1) > 0.9, fair < 0.1, hard(0.6, 0.6) < 0.05, hard(0.05, 0, 'JKL') < 0.02]).toEqual(Array(6).fill(true));
 }, 60000);
 test('balance: la gala la ve quien juega bien, y aporreando no se gana', () => {
   const many = (gap: number, aim: number, keys: string, d: (typeof DIFFICULTIES)[number], secret: boolean) => Array.from({ length: 100 }, (_, s) => bot(s, gap, aim, keys, d, secret));

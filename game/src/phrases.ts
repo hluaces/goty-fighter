@@ -1,8 +1,7 @@
 import type { PhaseId } from './core/config';
 import { hero } from './heroes';
-/** Frases de Sasel y el coro que acompaña a Phil. `id` es el nombre de su fichero en audio/voces. */
+/** Frases de Sasel. `id` es el nombre de su fichero en audio/voces. */
 export const QUOTES = {
-  phil: [{ id: 'phil-aleluya', text: '¡¡AAAALELUYA!!' }],
   saselEntra: [{ id: 'sasel-saludo', text: 'HOA, MU BUENA SEÑORE' }, { id: 'sasel-comer', text: 'A COMER' }],
   saselIra: [{ id: 'sasel-fuera', text: '¡¡FUERA DE MI VISTA!!' }],
   saselRemata: [{ id: 'sasel-ladron', text: '¡¡LADRÓN!! ¡¡LADRÓN!!' }],

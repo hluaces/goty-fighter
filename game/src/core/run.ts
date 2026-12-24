@@ -1,4 +1,4 @@
-import { ALOFT, DIFFICULTIES, ELITE, otherGuests, FIELD, GALA, GOTYS, HALF, PICKUPS, RULES as R, SECRET, SEQUEL, STAGES, type Difficulty, type FoeKind, type GuestKind, type Phase, type PhaseId, type PickupId, type Stage } from './config';
+import { ALOFT, DIFFICULTIES, ELITE, otherGuests, FIELD, GALA, GOTYS, HALF, PICKUPS, RULES as R, SECRET, SEQUEL, STAGES, UNSTOPPABLE, type Difficulty, type FoeKind, type GuestKind, type Phase, type PhaseId, type PickupId, type Stage } from './config';
 import { Bag, makeRng, pick, type Rng } from './rng';
 import { judge, totalGrade, type BonusResult, type GalaResult, type PhaseResult, type PhaseStats } from './score';
 
@@ -30,7 +30,7 @@ export type Ev =
 /** Estado de la partida que se conserva entre fases. */
 export class Run {
   score = 0; stageIndex = 0; destroyed = 0; over = false;
-  /** Puntos de la barra de especial. Pasan de una fase a otra. */
+  /** Puntos de la barra de especial. Se vacían en cada fase. */
   power = 0;
   readonly rng: Rng;
   /** Reparte los objetos de toda la partida sin repetir hasta agotarlos. */
@@ -64,7 +64,7 @@ export class Run {
   deserves(completed: number) { return !this.over && !this.gala && this.phases.length === this.graded.length && (this.grade >= SECRET.grade || (this.betHit && this.grade >= SECRET.bet) || completed >= SECRET.runs); }
   addGala() { this.stages = [...this.stages, GALA]; }
   /** Pasa a la siguiente fase. Devuelve si quedaba alguna. */
-  advance() { if (this.over || this.stageIndex === this.stages.length - 1) return false; this.stageIndex++; return true; }
+  advance() { if (this.over || this.stageIndex === this.stages.length - 1) return false; this.stageIndex++; this.power = 0; return true; }
   add(points: number) { this.score += Math.round(points * this.difficulty.score); }
   /** Aplica el premio de la porra una sola vez y devuelve la puntuación final. */
   settle() { if (!this.settled && this.betHit) this.score = Math.round(this.score * R.betBonus); this.settled = true; return this.score; }
@@ -167,10 +167,8 @@ export class Combat {
     const p = judge(this.phase.id, won, this.stats);
     this.run.add(R.pts.grade[p.grade]!); this.run.phases.push({ ...p, points: this.run.score - this.scoreBefore });
   }
-  /** En la de bonus la barra solo se gasta. Si se llenara, pegar al PC saldría gratis para la fase siguiente. */
   private charge(points: number) {
-    if (!this.phase) return;
-    const before = this.charges; this.fill(points * this.mul('charge'));
+    const before = this.charges; this.fill(points * this.run.difficulty.charge * this.mul('charge'));
     if (this.charges > before) this.out.push({ t: 'charged', n: this.charges });
   }
   private fill(points: number) { this.run.power = Math.min(R.power.max * R.power.charge, this.run.power + points); }
@@ -319,7 +317,7 @@ export class Combat {
   private dropShot(s: Shot, dmg = 0) { this.shots = this.shots.filter((x) => x !== s); this.out.push({ t: 'shotGone', id: s.id, dmg }); }
   private sweep() {
     for (const f of this.foes) { this.recover(f); this.out.push({ t: 'foeGone', id: f.id }); }
-    this.foes = []; this.clear(); for (const s of this.shots) this.dropShot(s);
+    this.foes = []; this.clear(); for (const s of this.shots) if (!UNSTOPPABLE.includes(s.art)) this.dropShot(s);
   }
   /** Olvida lo que aún no ha entrado. */
   private clear() { this.queue = []; this.aiming = 0; this.act = undefined; }
@@ -342,7 +340,7 @@ export class Combat {
     this.storm -= dt; if ((this.bolt -= dt) > 0) return;
     this.bolt += R.storm.every;
     const near = <T extends { x: number }>(xs: T[]) => xs.sort((p, q) => Math.abs(p.x - h.x) - Math.abs(q.x - h.x))[0];
-    const f = near(this.foes.filter((e) => e.state !== 'flung' && e.x > 0)), s = near(this.shots.filter((e) => !e.mine && e.art !== 'nota')), x = f?.x ?? s?.x;
+    const f = near(this.foes.filter((e) => e.state !== 'flung' && e.x > 0)), s = near(this.shots.filter((e) => !e.mine && !UNSTOPPABLE.includes(e.art))), x = f?.x ?? s?.x;
     if (s) this.dropShot(s);
     if (f) {
       f.guard = false; this.hurtFoe(f, R.storm.force);

@@ -8,7 +8,7 @@ import { image, play, playing, sprite } from '../art';
 import { GRADE_COLORS } from '../grades';
 import { Pad, passes } from '../input';
 import { draw, hero } from '../heroes';
-import { HOST, QUOTES, SHOUTS } from '../phrases';
+import { HOST, SHOUTS } from '../phrases';
 import { duckMusic, music, quote, sfx, swellMusic } from '../sfx';
 import { G, setTrained } from '../state';
 import { FONT, GROUND, H, W, lightning, sunburst, txt } from '../ui';
@@ -123,7 +123,7 @@ export class Fight extends Phaser.Scene {
       [K.down, '¡Un GRITO por lo alto! Mantén abajo', 'Si no te levantas, te pasará por encima.', shot && [Math.max(30, shot.x), 240]],
       [K.low, '¡Un MALETÍN por el suelo! Devuélvelo de una patada', touch ? 'Gírate hacia él, mantén ▼ y pulsa GOLPE cuando llegue.' : `Gírate hacia él, mantén ↓ y pulsa ${K.punch} cuando llegue.`, shot && [Math.max(30, shot.x), 330]],
       [K.shoryu, near && !card && this.h.facing < 0 ? 'Gírate hacia el edificio' : near ? `¡${rise}! ${touch ? 'Mantén ▼ y pulsa ESPECIAL' : `Pulsa ${K.shoryu}, o haz → ↓ → y ${K.punch}`}` : `Acércate al edificio para el ${rise}`, touch ? 'Mantén ▼ abajo y, sin soltar, pulsa ESPECIAL. Solo llega de cerca.' : `Solo llega de cerca. La ${K.shoryu} lo saca sin más.\nCon gesto pega más: toca →, después pulsa ABAJO ↓, después → y ${K.punch}.`, boss],
-      [K.phil, 'ULTRA 1: gasta una carga y llama a TITO PHIL', 'La barra se llena al golpear. Ya tienes una carga.', meters],
+      [K.phil, 'ULTRA 1: gasta una carga y llama a TITO PHIL', 'La barra se llena al golpear y se vacía en cada fase.\nYa tienes una carga.', meters],
       ['¡LISTO!', touch ? 'El ULTRA 2 es más poderoso aún' : `El ULTRA 2 (${onGamepad() ? 'botón' : 'tecla'} ${K.sasel}) es más poderoso aún`, `Pero gasta ${R.power.sasel} cargas de la barra. Descúbrelo tú.`, undefined],
     ] as [string, string, string, [number, number] | undefined][])[this.step]!;
   }
@@ -225,14 +225,13 @@ export class Fight extends Phaser.Scene {
   }
   private phil(): boolean {
     if ((G.tutorial && this.step !== 7) || !this.c.useSuper()) return false;
-    this.mode = 'freeze'; this.hush(); sfx('super'); duckMusic(true); const q = draw(QUOTES.phil); quote(q.id); play(this.hero, 'poder');
-    const said = txt(this, W / 2, 150, `«${q.text}»`, q.text.length > 50 ? 24 : 32, '#d6ffd6', 620).setDepth(77);
+    this.mode = 'freeze'; this.hush(); sfx('super'); duckMusic(true); quote('phil-aleluya'); play(this.hero, 'poder');
     const dark = this.add.rectangle(W / 2, H / 2, W, H, 0x001a00, 0.6).setDepth(18);
     const rays = sunburst(this, 440, 300, 700, 0x3cff3c, 0.22).setDepth(18);
     this.tweens.add({ targets: rays, angle: 40, duration: 2900 });
     const art = image(this, 'phil', 440, H + 420, 400).setDepth(75), st = txt(this, BOSS_X - 10, 270, 'COMPRADO POR\nMICROSOFT', 42, '#7CFC00').setAngle(-12).setDepth(76).setScale(3).setAlpha(0);
     this.tweens.add({ targets: art, y: H - 196, duration: 260, ease: 'Back.out' });
-    this.tweens.add({ targets: st, scale: 1, alpha: 1, delay: 1600, duration: 160, onStart: () => said.destroy(), onComplete: () => { sfx('segment'); this.cameras.main.shake(260, 0.015); this.rubble(14); } });
+    this.tweens.add({ targets: st, scale: 1, alpha: 1, delay: 1600, duration: 160, onComplete: () => { sfx('segment'); this.cameras.main.shake(260, 0.015); this.rubble(14); } });
     this.time.delayedCall(2900, () => { for (const o of [art, st, dark, rays]) o.destroy(); duckMusic(false); if (this.c.done) this.finish(true); else { this.mode = 'play'; play(this.hero, 'reposo'); } this.handle(); });
     return true;
   }

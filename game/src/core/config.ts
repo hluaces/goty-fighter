@@ -26,7 +26,7 @@ export type Stage = Phase | Bonus;
 export const STAGES: readonly Stage[] = [
   { id: 'prensa', name: 'HOBBY PIPEROLAS', goal: 'REVIENTA LA SEDE', hp: 345, foeEvery: 3.2, shotEvery: 5, shots: ['maletin'], foes: ['pipero', 'pipero', 'periodista', 'pipera'], guest: 'director' },
   { id: 'consola', name: 'PIPERSTATION 5 PRO', goal: 'REVIENTA LA CONSOLA', hp: 420, foeEvery: 3, shotEvery: 3.4, shots: ['fps'], foes: ['pipero', 'revendedor', 'pipera', 'ofendido'], guest: 'comercial' },
-  { id: 'bonus', name: 'BONUS STAGE', goal: 'EL PC DE DEBEJOTA: SU PC DE MIERDA NO CORRE ESTE JUEGO\nAQUÍ LA BARRA SE GASTA PERO NO SE CARGA', hp: 560 },
+  { id: 'bonus', name: 'BONUS STAGE', goal: 'EL PC DE DEBEJOTA: SU PC DE MIERDA NO CORRE ESTE JUEGO', hp: 560 },
   { id: 'remake', name: 'STATE OF REMAKE', goal: 'REVIENTA LA PRESENTACIÓN\nCADA GOLPE QUE RECIBAS SUBE EL HYPE', hp: 440, foeEvery: 2.2, shotEvery: 2.6, shots: ['av_remaster', 'av_10'], foes: ['pipero', 'pipero', 'pipera'], guest: 'envidioso', hype: 35 },
 ];
 /** Fase secreta, que se añade al final de la partida que la merece. */
@@ -35,6 +35,8 @@ export const GALA: Phase = { id: 'gala', name: 'GALA DE OJOS POCHOS', goal: 'EL 
 export const SECRET = { grade: 3, bet: 2, runs: 3 } as const;
 /** Anuncios que van por lo alto. Se esquivan agachándose y se devuelven de pie. */
 export const ALOFT: readonly string[] = ['av_10', 'av_remake', 'av_premiere'];
+/** Lo que ni los ultras ni la tormenta borran. Hay que esquivarlo. */
+export const UNSTOPPABLE: readonly string[] = ['grito', 'nota'];
 /** Lo que vuelve una vez cuando un anuncio devuelto se estampa contra el objetivo. */
 export const SEQUEL: Record<string, string> = { av_remaster: 'av_remake' };
 
@@ -102,13 +104,13 @@ export const ELITE: readonly FoeKind[] = ['revendedor', 'ofendido', 'pipera', 'p
 const GUESTS: readonly GuestKind[] = ['director', 'comercial', 'galan', 'envidioso'];
 /** Los especiales de las demás fases. */
 export const otherGuests = (own: GuestKind) => GUESTS.filter((k) => k !== own);
-/** `tempo` es el ritmo de los enemigos, los disparos, los avisos y las llegadas. Con 1 va a la velocidad que dicen las reglas y con menos, más despacio. `hurt` son los segundos que cuesta un golpe. Con `elite`, esa parte de los enemigos sale de `ELITE`, desde la primera fase, y al romper el segundo tramo entra otro especial. La fase secreta no usa `elite`. */
+/** `tempo` es el ritmo de los enemigos, los disparos, los avisos y las llegadas. Con 1 va a la velocidad que dicen las reglas y con menos, más despacio. `hurt` son los segundos que cuesta un golpe y `charge` multiplica lo que carga la barra. Con `elite`, esa parte de los enemigos sale de `ELITE`, desde la primera fase, y al romper el segundo tramo entra otro especial. La fase secreta no usa `elite`. */
 export const DIFFICULTIES = [
-  { id: 'pipero', name: 'PIPERO', hp: 0.75, every: 1.5, tempo: 0.85, hurt: 1.2, elite: 0, score: 0.8 },
-  { id: 'gamer', name: 'TRUE GAMER', hp: 1, every: 1, tempo: 0.85, hurt: 1.2, elite: 0, score: 1 },
-  { id: 'dios', name: 'MUY TÉCNICO DE DIOS', hp: 1.15, every: 0.8, tempo: 1.25, hurt: 2.4, elite: 0.5, score: 1.5 },
+  { id: 'pipero', name: 'PIPERO', hp: 0.75, every: 1.5, tempo: 0.85, hurt: 1.2, elite: 0, charge: 1, score: 0.8 },
+  { id: 'gamer', name: 'TRUE GAMER', hp: 1, every: 1, tempo: 0.85, hurt: 1.2, elite: 0, charge: 1, score: 1 },
+  { id: 'dios', name: 'MUY TÉCNICO DE DIOS', hp: 1.15, every: 0.8, tempo: 1.25, hurt: 2.4, elite: 0.5, charge: 0.85, score: 1.5 },
 ] as const;
-export type Difficulty = Omit<(typeof DIFFICULTIES)[number], 'tempo'> & { tempo: number };
+export type Difficulty = Omit<(typeof DIFFICULTIES)[number], 'tempo' | 'charge'> & { tempo: number; charge: number };
 
 /** El entrenamiento va más lento que cualquier nivel. */
 export const COACH: Difficulty = { ...DIFFICULTIES[1], tempo: 0.6 };
