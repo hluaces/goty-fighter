@@ -409,15 +409,16 @@ describe('fase de bonus', () => {
 });
 test('la nota final es la media de las fases con nota de esa partida, sin la secreta', () => {
   const played = (ids: StageId[], grades: [PhaseId, number][]) => { const r = new Run(1, DIFFICULTIES[1], ids.map((id) => [...STAGES, GALA].find((s) => s.id === id)!)); for (const [stage, grade] of grades) r.phases.push({ stage, grade, won: true, points: 0, stats: { time: 0, maxCombo: 0, dealt: 0, hurt: 0 }, grades: { time: 0, maxCombo: 0, dealt: 0, hurt: 0 } }); return r.grade; };
-  expect(played(['remake'], [['remake', 6]])).toBe(6); expect(played(['prensa', 'consola', 'bonus', 'remake', 'gala'], [['prensa', 4], ['consola', 4], ['remake', 4]])).toBe(4); expect(played(['prensa', 'consola', 'bonus', 'remake'], [['prensa', 6]])).toBe(2);
+  expect(played(['remake'], [['remake', 6]])).toBe(6); expect(played(['prensa', 'consola', 'bonus', 'remake', 'gala'], [['prensa', 4], ['consola', 4], ['remake', 4]])).toBe(4); expect(played(['prensa', 'consola', 'bonus', 'remake'], [['prensa', 6]])).toBe(1);
+  expect(played(['prensa', 'consola', 'remake'], [['prensa', 6], ['consola', 6], ['remake', 2]])).toBe(3);
 });
 describe('fase secreta', () => {
   /** Partida que acaba de ganar la última fase con esa nota en todas. */
   const beaten = (grade: number, hit = false, d: (typeof DIFFICULTIES)[number] = DIFFICULTIES[1]) => { const r = new Run(1, d); for (const s of r.graded) r.phases.push({ stage: s.id, grade, won: true, points: 0, stats: { time: 0, maxCombo: 0, dealt: 0, hurt: 0 }, grades: { time: 0, maxCombo: 0, dealt: 0, hurt: 0 } }); r.stageIndex = r.stages.length - 1; r.score = 3000; r.bet = r.candidates.find((k) => (k === r.winner) === hit)!; return r; };
   const gala = (r = beaten(4)) => { r.addGala(); r.advance(); return { r, c: new Combat(r) }; };
-  test('sale con un 9/10, con un 7/10 y la porra acertada, o a la tercera partida ganada', () => {
-    expect([4, 5, 6].map((g) => beaten(g).deserves(1))).toEqual([true, true, true]);
-    expect([beaten(3).deserves(1), beaten(3, true).deserves(1), beaten(2, true).deserves(1)]).toEqual([false, true, false]);
+  test('sale con un 7/10, con un 5.8/10 y la porra acertada, o a la tercera partida ganada', () => {
+    expect([3, 4, 5, 6].map((g) => beaten(g).deserves(1))).toEqual([true, true, true, true]);
+    expect([beaten(2).deserves(1), beaten(2, true).deserves(1), beaten(1, true).deserves(1)]).toEqual([false, true, false]);
     expect([1, 2, 3, 4].map((n) => beaten(0).deserves(n))).toEqual([false, false, true, true]); expect(SECRET.runs).toBe(3);
   });
   test('no sale a medias, tras perder ni dos veces', () => {
@@ -623,6 +624,6 @@ test('balance: la gala la ve quien juega bien, y aporreando no se gana', () => {
   const wins = (gap: number, aim: number, keys = 'JKWL', d: (typeof DIFFICULTIES)[number] = DIFFICULTIES[1]) => many(gap, aim, keys, d, true).filter((g) => g.gala!.won).length / 100;
   if (process.env.BALANCE) for (const d of DIFFICULTIES) for (const [name, gap, aim] of LEVELS) console.log(d.name.slice(0, 6), name, 'la ve', seen(many(gap, aim, 'JKWL', d, false)).toFixed(2), 'la gana', wins(gap, aim, 'JKWL', d).toFixed(2));
   const [good, mid, weak] = LEVELS.map(([, gap, aim]) => ({ seen: seen(many(gap, aim, 'JKWL', DIFFICULTIES[1], false)), wins: wins(gap, aim) })) as [Record<'seen' | 'wins', number>, Record<'seen' | 'wins', number>, Record<'seen' | 'wins', number>];
-  expect([good.seen > 0.7, mid.seen > 0.2, mid.seen < 0.75, good.wins > 0.85, mid.wins > 0.35, mid.wins < 0.88, weak.wins < 0.35]).toEqual(Array(7).fill(true));
+  expect([good.seen > 0.7, mid.seen > 0.2, mid.seen < 0.97, good.wins > 0.85, mid.wins > 0.35, mid.wins < 0.88, weak.wins < 0.35]).toEqual(Array(7).fill(true));
   for (const k of MASHERS) expect(wins(0.05, 0, k)).toBeLessThan(0.05);
 }, 60000);

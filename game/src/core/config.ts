@@ -32,7 +32,7 @@ export const STAGES: readonly Stage[] = [
 /** Fase secreta, que se añade al final de la partida que la merece. */
 export const GALA: Phase = { id: 'gala', name: 'GALA DE OJOS POCHOS', goal: 'EL GOTY TIENE ESCUDO\nDEVUELVE LOS ANUNCIOS PARA ABRIRLO', hp: 960, foeEvery: 2.4, shotEvery: 2, shots: ['av_anuncio', 'av_premiere'], foes: ['pipero', 'pipero', 'periodista'], guest: 'galan', shield: true, time: 45, secret: true };
 /** Para ver la fase secreta tras ganar la última basta una nota `grade` o más, una nota `bet` o más con la porra acertada, o llevar `runs` partidas ganadas en el mismo navegador. */
-export const SECRET = { grade: 4, bet: 3, runs: 3 } as const;
+export const SECRET = { grade: 3, bet: 2, runs: 3 } as const;
 /** Anuncios que van por lo alto. Se esquivan agachándose y se devuelven de pie. */
 export const ALOFT: readonly string[] = ['av_10', 'av_remake', 'av_premiere'];
 /** Lo que vuelve una vez cuando un anuncio devuelto se estampa contra el objetivo. */
@@ -142,5 +142,3 @@ export const GOTYS = {
   real: 2, fake: 2,
 } as const;
 
-/** Puntos mínimos de cada rango. El nombre lo pone el protagonista. */
-export const RANKS = [0, 1500, 3500, 5200, 6900].map((min, i) => ({ min, get name() { return hero().ranks[i]!; } }));

@@ -2,18 +2,21 @@ import Phaser from 'phaser';
 import { drawLogo } from '../logo';
 import { audio, loadSounds, music, sfx } from '../sfx';
 import { FONT, H, W, txt } from '../ui';
-import { hasArt, image, loadArt, setupArt } from '../art';
+import { getStyle, hasArt, image, loadArt, setStyle, setupArt } from '../art';
 import { CONFIRM } from '../input';
 import { installHint } from '../pantalla';
 import { G } from '../state';
 import { onSound, soundOn, toggleSound } from '../sonido';
-/** Opciones del título en dos filas de dos, con su centro y el ancho de su zona táctil. */
+/** Opciones del título, con su centro y el ancho de su zona táctil. */
 const MENU = [
   { label: () => 'JUGAR', x: 130, y: 438, w: 230 },
   { label: () => 'ENTRENAMIENTO', x: 375, y: 438, w: 260 },
   { label: () => 'CRÉDITOS', x: 150, y: 490, w: 220 },
   { label: () => `SONIDO: ${soundOn() ? 'SÍ' : 'NO'}`, x: 375, y: 490, w: 230 },
+  { label: () => `GRÁFICOS: ${getStyle() === 'hd' ? 'REMAKE' : 'ORIGINAL'}`, x: 645, y: 490, w: 290 },
 ];
+/** Opciones de cada fila, para moverse con las flechas. */
+const ROWS = [[0, 1], [2, 3, 4]];
 /** Milisegundos hasta el golpe final de la sintonía. */
 const HIT = 2350;
 /** Arranque de recreativa con la moneda, el logo de la compañía inventada y el título. */
@@ -25,7 +28,8 @@ export class Intro extends Phaser.Scene {
     const t = txt(this, W / 2, H / 2, '', 26, '#8fb0ff'); this.load.on('progress', (v: number) => t.setText(`CARGANDO ${Math.round(v * 100)} %`)); this.load.once('complete', () => t.destroy()); loadArt(this);
   }
   /** Con `titulo` se salta la moneda y el logo, al volver de los créditos. */
-  create(data: { titulo?: boolean }) {
+  create(data: { titulo?: boolean; cur?: number }) {
+    this.cur = data.cur ?? 0;
     setupArt(this); this.stage = 0; this.cameras.main.setBackgroundColor('#000');
     this.input.on('pointerdown', (_: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       // En el título, tocar fuera de las opciones también empieza la partida.
@@ -34,7 +38,7 @@ export class Intro extends Phaser.Scene {
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
       if (e.repeat || ['ShiftLeft', 'ControlLeft', 'AltLeft', 'MetaLeft'].includes(e.code)) return;
       if (this.stage !== 3) this.next();
-      else if (e.code.startsWith('Arrow')) { sfx('move'); this.mark(this.cur ^ (['ArrowUp', 'ArrowDown'].includes(e.code) ? 2 : 1)); }
+      else if (e.code.startsWith('Arrow')) { sfx('move'); this.mark(this.step(e.code)); }
       else if (CONFIRM.includes(e.code)) this.choose(this.cur);
     });
     this.events.once('shutdown', onSound(() => { if (this.stage === 3) this.mark(this.cur); }));
@@ -52,12 +56,19 @@ export class Intro extends Phaser.Scene {
     }
     else if (this.stage === 1) this.title();
   }
+  /** Opción a la que lleva una flecha. Al cambiar de fila conserva la columna si existe. */
+  private step(code: string) {
+    const row = ROWS.findIndex((r) => r.includes(this.cur)), col = ROWS[row]!.indexOf(this.cur);
+    if (['ArrowUp', 'ArrowDown'].includes(code)) { const next = ROWS[1 - row]!; return next[Math.min(col, next.length - 1)]!; }
+    const n = ROWS[row]!.length; return ROWS[row]![(col + (code === 'ArrowLeft' ? n - 1 : 1)) % n]!;
+  }
   private mark(i: number) {
     this.cur = i; this.items.forEach((t, k) => { this.tweens.killTweensOf(t); const s = MENU[k]!.label(); t.setText(k === i ? `► ${s} ◄` : s).setColor(k === i ? '#ffd54a' : '#fff').setAlpha(1); });
     this.tweens.add({ targets: this.items[i], alpha: 0.6, duration: 420, yoyo: true, repeat: -1 });
   }
   private choose(i: number) {
     if (i === 3) { toggleSound(); this.mark(3); sfx('ok'); return; }
+    if (i === 4) { sfx('ok'); setStyle(getStyle() === 'hd' ? 'px' : 'hd'); this.scene.restart({ titulo: true, cur: 4 }); return; }
     sfx('ok'); if (i === 1) { G.tutorial = true; this.scene.start('fight', { title: true }); } else this.scene.start(i ? 'credits' : 'select');
   }
   /** Va al compás de la sintonía: crece hasta 2,1 s, calla y da el golpe final. El rótulo sale del negro, un brillo lo sube de abajo arriba y destella con el golpe. */
@@ -96,7 +107,7 @@ export class Intro extends Phaser.Scene {
         this.add.zone(x, i > 1 ? 502 : y, w, i > 1 ? 76 : 52).setName(String(i)).setInteractive({ useHandCursor: true }).on('pointerover', () => { if (this.cur !== i) this.mark(i); });
         return txt(this, x, y, label(), i ? 26 : 34);
       });
-      this.mark(0);
+      this.mark(this.cur);
       txt(this, W / 2, 522, '© 2026 ABELLACOM CO., LTD.  A ABELLA, LUGO', 14, '#ccc'); txt(this, W - 14, 522, `v${__VERSION__}`, 14, '#ccc').setOrigin(1, 0.5).setName('version'); this.stage = 3;
     } });
   }

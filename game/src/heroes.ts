@@ -14,13 +14,13 @@ interface HeroProfile {
   faces: { win: string[]; lose: string; award: string };
   moves: { orb: Move; shoryu: Move };
   /** Lo que dice en combate. `lose` sale junto a su retrato en la pantalla de derrota. */
-  phrases: Record<'burst' | 'segment' | 'lose' | 'rare', string[]>;
+  phrases: Record<'segment' | 'lose' | 'rare', string[]>;
   /** Lo que dice al ganar cada fase. */
   wins: Record<PhaseId, string[]>;
   /** Título de quien pierde. */
   casual: string;
-  /** Nombres de los rangos, de menos a más. Los puntos de cada uno están en `config.ts`. */
-  ranks: [string, string, string, string, string];
+  /** Nivel de la tarjeta final para cada nota de `GRADES`. */
+  levels: readonly string[];
 }
 const LUENGAZO: HeroProfile = {
   name: 'LUENGAZO', bio: 'Gamer mítico lucense. HUMILDE.',
@@ -29,8 +29,7 @@ const LUENGAZO: HeroProfile = {
   faces: { win: ['retrato_gana1', 'retrato_gana2', 'retrato_gana3', 'retrato_gana4'], lose: 'retrato_pierde', award: 'goty_mano' },
   moves: { orb: { name: 'LUENGUKEN', sound: 'orb' }, shoryu: { name: 'LUENGORYUKEN', sound: 'shoryu' } },
   phrases: {
-    burst: ['TRUE AS FUCK', 'VAYA JUEGARRAL', 'PÁIPERS GONNA PÁIP', 'Y SI NO, DESMIÉNTEMELO', 'ESTO NO ES UN MEME, ES UN FACTÍSIMO', 'PARA VOSOTROS, PIPEADORES', 'JOURNEY >>>> GRIS', 'TAL CUAL', 'SE VIENE', 'GOOD SHIT', 'GOL EN LAS GAUNAS', 'DURÍSIMO, MIS PANAS', 'SIN DUDA', 'LEGO LA MURALLA DE LUGO'],
-    segment: ['OTRO GOTY', 'MADRE MÍA', 'GAME CHANGER', 'QUÉ MARAVILLA', '100% RAZÓN. PROFETA Y SABIO.', 'PLAYSTATION GOES THIRD PARTY'],
+    segment: ['TRUE AS FUCK', 'VAYA JUEGARRAL', 'PÁIPERS GONNA PÁIP', 'Y SI NO, DESMIÉNTEMELO', 'ESTO NO ES UN MEME, ES UN FACTÍSIMO', 'PARA VOSOTROS, PIPEADORES', 'JOURNEY >>>> GRIS', 'TAL CUAL', 'SE VIENE', 'GOOD SHIT', 'GOL EN LAS GAUNAS', 'DURÍSIMO, MIS PANAS', 'SIN DUDA', 'LEGO LA MURALLA DE LUGO', 'OTRO GOTY', 'MADRE MÍA', 'GAME CHANGER', 'QUÉ MARAVILLA', '100% RAZÓN. PROFETA Y SABIO.', 'PLAYSTATION GOES THIRD PARTY'],
     lose: ['F EN EL CHAT', 'REST IN POWER', 'AY, LOS FEELINGS', 'VAITE DEITAR JOSÉ MANUEL', 'NO PUEDE SER', 'MECAGO EN MI VIDA', 'OTRA VEZ', 'NO SÉ, RICK', 'A VER HÉCTOR MARIA, Y ESTO QUE?', 'SNIF SNIF'],
     rare: ['STADIA, ESE MITO, COLOSO, TITÁN QUE NUNCA FALLARÁ', 'RETROFERROL. ABRIL 2017. NEVER FORGET.', 'TODOS LOS TOKENS DEL MES FUNDIDOS EN ESTE GOTARDO AL QUE ESTÁS JUGANDO AHORA MISMO', 'LLEVO MÁS CERVEZA ENCIMA QUE DIOS'],
   },
@@ -41,7 +40,7 @@ const LUENGAZO: HeroProfile = {
     gala: ['LO LEÍSTEIS AQUÍ PRIMERO.', 'HUMILDE. EXCELENTE GAMER. Y AHORA, GOTY.', 'EL DISCURSO, EN MENOS DE 30 SEGUNDOS: TRUE AS FUCK.', 'GRACIAS. LO PONGO EN LA ESTANTERÍA, AL LADO DE MI HUMILDAD.'],
   },
   casual: 'GAMER MÁS PUTO CASUAL',
-  ranks: ['POBRE PASS', 'UN 5.8', 'ALCALDE DE LA ABELLA', 'EL SINNER DE LA ZONA NOBLE DE LUGO', 'GOTY COMO LA COPA DE UN PINO'],
+  levels: ['DEBACLE PIPERA', 'POBRE PASS', 'CASUAL', 'ALCALDE DE LA ABELLA', 'SINNER DE LA ZONA NOBLE DE LUGO', 'GOTY COMO LA COPA DE UN PINO', 'ULTRAGOTY MUY TÉCNICO DE DIOS'],
 };
 /** Protagonista de la partida. */
 export const hero = (): HeroProfile => LUENGAZO;

@@ -189,9 +189,9 @@ export class Fight extends Phaser.Scene {
   /** Aumento de los textos de combate. En un móvil el lienzo se ve mucho más pequeño. */
   private zoom() { return this.pad.touch ? 1.4 : 1; }
   private hush() { this.bubble?.destroy(); this.bubble = undefined; }
-  private say(kind: 'burst' | 'segment') {
+  private say() {
     const now = this.time.now / 1000; if ((this.bubble && this.rank > RANK.shout) || now - this.lastPhrase < 5) return;
-    this.lastPhrase = now; const t = draw(hero().phrases[Math.random() < 0.05 ? 'rare' : kind]); this.announce('phrase', t, t.length > 40 ? 22 : 32);
+    this.lastPhrase = now; const t = draw(hero().phrases[Math.random() < 0.05 ? 'rare' : 'segment']); this.announce('phrase', t, t.length > 40 ? 22 : 32);
   }
   private spark(x: number, y: number, h: number) { const s = image(this, 'impacto', x, y, h).setDepth(40).setAngle(Math.random() * 360), k = s.scale; s.setScale(k * 0.4); this.tweens.add({ targets: s, scale: k, duration: 70 }); this.tweens.add({ targets: s, alpha: 0, delay: 80, duration: 90, onComplete: () => s.destroy() }); }
   private tear(x: number, y: number, dir: number) {
@@ -280,7 +280,7 @@ export class Fight extends Phaser.Scene {
   }
   private orb(motion: boolean): boolean {
     if (!this.c.special(this.h, motion)) return false;
-    play(this.hero, 'orbe'); sfx(hero().moves.orb.sound); if (motion) this.announce('shout', `¡${hero().moves.orb.name}!`, 30, '#8fd8ff');
+    play(this.hero, 'orbe'); sfx(hero().moves.orb.sound); this.announce('shout', `¡${hero().moves.orb.name}!`, 30, '#8fd8ff');
     return true;
   }
   private leap(speed: number) { this.vy = speed; this.h.y = 0.01; this.h.low = false; }
@@ -346,10 +346,9 @@ export class Fight extends Phaser.Scene {
       case 'foeOrb': { const f = this.c.foes.find((k) => k.id === e.id); sfx('orbhit'); if (f) this.spark(f.x, GROUND - 100, e.down ? 130 : 90); break; }
       case 'burst': {
         if (!e.marks) { sfx('orbhit'); this.spark(FIELD.front + 24, GROUND - 120, 80); this.jolt(5); break; }
-        const n = e.marks; sfx('burst', 1, n / R.maxMarks); this.spark(BOSS_X - 60, 330, 90 + n * 32); this.jolt(10 + n * 4); this.rubble(n * 3); this.cameras.main.shake(70 * n, 0.003 * n);
-        if (n >= 5) this.say('burst'); break;
+        const n = e.marks; sfx('burst', 1, n / R.maxMarks); this.spark(BOSS_X - 60, 330, 90 + n * 32); this.jolt(10 + n * 4); this.rubble(n * 3); this.cameras.main.shake(70 * n, 0.003 * n); break;
       }
-      case 'segment': sfx('segment'); if (e.left || !this.host) this.bossArt.setFrame(3 - e.left); this.cameras.main.shake(320, 0.014); this.cameras.main.flash(90); this.rubble(24); if (e.left) this.say('segment'); break;
+      case 'segment': sfx('segment'); if (e.left || !this.host) this.bossArt.setFrame(3 - e.left); this.cameras.main.shake(320, 0.014); this.cameras.main.flash(90); this.rubble(24); if (e.left) this.say(); break;
       case 'foe': { const f = this.c.foes.find((k) => k.id === e.id); if (f) this.foeArt.set(e.id, play(sprite(this, f.kind, f.x, GROUND).setDepth(16), f.kind)); break; }
       case 'foeHit': { const f = this.c.foes.find((k) => k.id === e.id); this.impact(e.move, f?.x ?? h.x, hand + 20); break; }
       case 'foeBlock': sfx('clang'); break;

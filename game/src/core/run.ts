@@ -1,4 +1,4 @@
-import { ALOFT, DIFFICULTIES, ELITE, otherGuests, FIELD, GALA, GOTYS, HALF, PICKUPS, RANKS, RULES as R, SECRET, SEQUEL, STAGES, type Difficulty, type FoeKind, type GuestKind, type Phase, type PhaseId, type PickupId, type Stage } from './config';
+import { ALOFT, DIFFICULTIES, ELITE, otherGuests, FIELD, GALA, GOTYS, HALF, PICKUPS, RULES as R, SECRET, SEQUEL, STAGES, type Difficulty, type FoeKind, type GuestKind, type Phase, type PhaseId, type PickupId, type Stage } from './config';
 import { Bag, makeRng, pick, type Rng } from './rng';
 import { judge, totalGrade, type BonusResult, type GalaResult, type PhaseResult, type PhaseStats } from './score';
 
@@ -65,7 +65,6 @@ export class Run {
   addGala() { this.stages = [...this.stages, GALA]; }
   /** Pasa a la siguiente fase. Devuelve si quedaba alguna. */
   advance() { if (this.over || this.stageIndex === this.stages.length - 1) return false; this.stageIndex++; return true; }
-  get rank() { return [...RANKS].reverse().find((r) => this.score >= r.min)!.name; }
   add(points: number) { this.score += Math.round(points * this.difficulty.score); }
   /** Aplica el premio de la porra una sola vez y devuelve la puntuación final. */
   settle() { if (!this.settled && this.betHit) this.score = Math.round(this.score * R.betBonus); this.settled = true; return this.score; }

@@ -7,6 +7,8 @@ import { FONT } from './ui';
 export const CARD = { w: 1200, h: 630 };
 /** Premio de la porra, ya escrito. */
 export const BONUS = `×${RULES.betBonus.toLocaleString('es-ES')}`;
+/** Nota final solo en cifras. El título de cada una sale de `levels`. */
+const SCORES = [...GRADES.slice(0, 5), '10/10', '11/10'];
 /** Línea dorada de quien gana la fase secreta. */
 const AWARD = 'GOTY ENTREGADO EN MANO';
 /** En es-ES las cifras de cuatro dígitos solo llevan punto de millares si se fuerza. */
@@ -44,10 +46,11 @@ export function drawCard(run: Run, before: number, face: CanvasImageSource & { w
   });
   const bonus = extra(run); if (bonus) write(bonus, 825, 281, 22, run.bonus!.perfect ? '#ffd700' : '#cfd6e6', 670);
   write('NOTA FINAL', 640, 315, 30, '#cfd6e6', 300);
-  c.save(); c.translate(640, 400); c.rotate(-0.09); write(GRADES[run.grade]!, 0, 0, 130, GRADE_COLORS[run.grade]!, 310); c.restore();
+  c.save(); c.translate(640, 385); c.rotate(-0.09); write(SCORES[run.grade]!, 0, 0, 112, GRADE_COLORS[run.grade]!, 310); c.restore();
   write(run.betHit ? `${num(before)} ${BONUS}` : 'PUNTOS', 990, 315, 30, run.betHit ? '#9be89b' : '#cfd6e6', 330);
-  write(num(run.score), 990, 378, 100, '#fff', 340); write(run.rank, 990, run.gala?.won ? 450 : 460, 40, '#ffd54a', 350);
-  if (run.gala?.won) { const shine = c.createLinearGradient(480, 0, 1170, 0); shine.addColorStop(0, '#ffb000'); shine.addColorStop(0.5, '#fff3a0'); shine.addColorStop(1, '#ffb000'); write(AWARD, 825, 503, 44, shine, 670); }
+  write(num(run.score), 990, 378, 100, '#fff', 340);
+  write(hero().levels[run.grade]!, 825, run.gala?.won ? 462 : 484, run.gala?.won ? 50 : 66, GRADE_COLORS[run.grade]!, 680);
+  if (run.gala?.won) { const shine = c.createLinearGradient(480, 0, 1170, 0); shine.addColorStop(0, '#ffb000'); shine.addColorStop(0.5, '#fff3a0'); shine.addColorStop(1, '#ffb000'); write(AWARD, 825, 510, 36, shine, 670); }
 
   box(-4, 536, w + 8, 98, '#000000e0', '#fff');
   write(hero().name, 235, 536, 44, '#ffd54a', 400); write(run.difficulty.name, 235, 590, 32, '#fff', 400);
@@ -56,8 +59,8 @@ export function drawCard(run: Run, before: number, face: CanvasImageSource & { w
 }
 export const pngFile = (canvas: HTMLCanvasElement) => new Promise<File | undefined>((ok) => canvas.toBlob((b) => ok(b ? new File([b], 'goty-fighter.png', { type: 'image/png' }) : undefined), 'image/png'));
 export const shareText = (run: Run) => [
-  `🥊 GOTY FIGHTER: ${num(run.score)} puntos`, `🏆 ${run.rank}`,
-  `⭐ Nota final: ${GRADES[run.grade]} (${run.graded.map((s) => GRADES[run.result(s.id)?.grade ?? -1] ?? 'no jugada').join(' · ')})`,
+  `🥊 GOTY FIGHTER: ${num(run.score)} puntos`, `🏆 ${hero().levels[run.grade]}`,
+  `⭐ Nota final: ${SCORES[run.grade]} (${run.graded.map((s) => GRADES[run.result(s.id)?.grade ?? -1] ?? 'no jugada').join(' · ')})`,
   ...(run.gala?.won ? [`🤝 ${AWARD}`] : []),
   ...(run.bonus ? [`🖥️ ${extra(run)}`] : []),
   `🎮 ${run.difficulty.name}`, `🔮 Porra: ${run.bet} ${run.betHit ? `✅ ${BONUS}` : '❌'}`,

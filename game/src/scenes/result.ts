@@ -1,3 +1,4 @@
+import { GRADES, SECRET } from '../core/config';
 import Phaser from 'phaser';
 import { getStyle, heroFace, image } from '../art';
 import { CONFIRM, passes } from '../input';
@@ -35,7 +36,7 @@ export class Result extends Phaser.Scene {
       const w = 820, card = this.add.image(W / 2, 226, TEX).setDisplaySize(w, (w * CARD.h) / CARD.w), scale = card.scale; card.setScale(scale * 1.2).setAngle(-5);
       this.tweens.add({ targets: card, scale, angle: 0, duration: 220, ease: 'Cubic.out' }); this.cameras.main.flash(220); sfx('foto');
       // Quien gana sin ver la fase secreta se entera de que existe.
-      const n = winsLeft(); if (!r.over && !r.gala) txt(this, W / 2, 531, `FALTA UN RIVAL. SACA UN 9/10, O UN 7/10 CON LA PORRA ACERTADA, O GANA ${n === 1 ? 'UNA VEZ' : `${n} VECES`} MÁS`, 17, '#ffd54a');
+      const n = winsLeft(); if (!r.over && !r.gala) txt(this, W / 2, 531, `FALTA UN RIVAL. SACA UN ${GRADES[SECRET.grade]}, O UN ${GRADES[SECRET.bet]} CON LA PORRA ACERTADA, O GANA ${n === 1 ? 'UNA VEZ' : `${n} VECES`} MÁS`, 17, '#ffd54a');
       void file.then((f) => { if (this.sys.isActive() && G.run === r) this.buttons(f, shareText(r)); });
     };
     // Margen para que la pulsación que cierra la pantalla anterior no salte esta.
