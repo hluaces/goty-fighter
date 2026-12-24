@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/hluaces/goty-fighter/compare/v1.2.1...v1.2.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* textos de gráficos y de los créditos ([9c24bdf](https://github.com/hluaces/goty-fighter/commit/9c24bdf5fb6b396fb68770d02590567843409a1e))
+
 ## [1.2.1](https://github.com/hluaces/goty-fighter/compare/v1.2.0...v1.2.1) (2026-12-24)
 
 
