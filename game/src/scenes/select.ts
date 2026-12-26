@@ -5,7 +5,8 @@ import { LOCKED, ROSTER } from '../phrases';
 import { image, loadArt, otherStyle, play, setupArt, sprite, swapStyle } from '../art';
 import { loadSounds, music, sfx } from '../sfx';
 import { CONFIRM } from '../input';
-import { GREEN, PURPLE, H, W, button, txt } from '../ui';
+import { padLabels } from '../mando';
+import { GREEN, PURPLE, H, W, button, live, txt } from '../ui';
 const COLS = 5;
 /** Salida y destino. Son puntos inventados, en un parque y en el monte. */
 const HOME = { x: 355, y: 262 }, AWAY = { x: 800, y: 215 };
@@ -38,7 +39,7 @@ export class Select extends Phaser.Scene {
     const name = txt(this, 144, 405, '', 32, '#fff', 270), sub = txt(this, 144, 468, '', 18, '#ffd54a', 270);
     const swap = () => { if (this.busy) return; swapStyle(); this.scene.restart(); };
     button(this, 816, 412, 240, 64, `PONER GRÁFICOS\n${otherStyle()}`, swap, PURPLE);
-    txt(this, 816, 474, '← ↑ ↓ →   ENTER   V: GRÁFICOS', 17, '#9fc0ff');
+    live(txt(this, 816, 474, '', 17, '#9fc0ff'), () => { const p = padLabels(); return p ? `CRUCETA   ${p.a}: ELEGIR   ${p.y}: GRÁFICOS` : '← ↑ ↓ →   ENTER   V: GRÁFICOS'; });
     txt(this, W - 12, H - 14, '© OpenStreetMap contributors', 13, '#c8d4ee').setOrigin(1, 0.5);
     const move = (i: number) => {
       this.card?.destroy(); this.card = undefined; this.cur = i; cursor.setPosition(cells[i]!.x, cells[i]!.y);

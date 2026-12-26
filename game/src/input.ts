@@ -1,4 +1,5 @@
 import { useThumb } from './core/motion';
+import { onDevice, padLabels } from './mando';
 import { Stick, type Dir } from './core/stick';
 type Btn = 'left' | 'right' | 'down' | 'jump' | 'punch' | 'special' | 'shoryu' | 'phil' | 'sasel';
 const KEYS: Record<string, Btn> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'jump', Space: 'jump', KeyQ: 'punch', KeyW: 'special', KeyE: 'shoryu', Digit1: 'phil', Numpad1: 'phil', Digit2: 'sasel', Numpad2: 'sasel' };
@@ -17,23 +18,26 @@ export class Pad {
   private keys = new Set<Btn>(); private fresh = new Set<Btn>(); private pressed = new Set<Btn>(); private dirs = new Set<Dir>(); private held = new Set<Btn>();
   private root = document.createElement('div'); private knob!: HTMLElement; private on = true;
   private stick = new Stick(REACH); private jumped = -Infinity;
-  /** ESPECIAL que espera, con el momento en que se pulsó y si el joystick ya estaba abajo. */
+  /** ESPECIAL que espera, con el momento en que se pulsó y si ya se estaba abajo. */
   private waiting?: { at: number; low: boolean };
   /** Si hay un dedo en el joystick. */
   private steering = false;
-  /** Si lo último que se tocó fue la pantalla. Con el pulgar los gestos van con ESPECIAL, y GOLPE nunca saca un especial. */
-  thumb = false;
+  private thumb = false;
+  /** Si se juega con cuatro botones, en la pantalla o en un mando. Los gestos y ↓ van con ESPECIAL, y GOLPE nunca saca un especial. */
+  get simple() { return this.thumb || !!padLabels(); }
   /** Olvida los dedos apoyados. Para volver a contar hay que levantarlos y pulsar de nuevo. */
   private release: (() => void)[] = [];
   touch = matchMedia('(pointer: coarse)').matches;
   constructor(events: { once(e: string, f: () => void): unknown }) {
-    const dn = (e: KeyboardEvent) => { const b = KEYS[e.code]; if (!b) return; e.preventDefault(); this.thumb = false; useThumb(false); if (!e.repeat && !this.keys.has(b)) { this.keys.add(b); this.fresh.add(b); } };
+    const dn = (e: KeyboardEvent) => { const b = KEYS[e.code]; if (!b) return; e.preventDefault(); this.thumb = false; useThumb(false); if (e.repeat || this.keys.has(b)) return; this.keys.add(b); if (b === 'special' && padLabels()) this.waiting = { at: performance.now(), low: this.keys.has('down') }; else this.fresh.add(b); };
     const up = (e: KeyboardEvent) => { const b = KEYS[e.code]; if (b) this.keys.delete(b); };
     // Un portátil con pantalla táctil enseña los mandos al primer toque.
     const first = (e: PointerEvent) => { if (e.pointerType === 'touch' && !this.touch) { this.touch = true; this.show(this.on); } };
     useThumb(this.touch); this.build(); this.show(true);
+    // Con un mando sobran los botones de la pantalla.
+    const device = onDevice(() => { if (padLabels()) this.lift(); this.show(this.on); });
     window.addEventListener('keydown', dn); window.addEventListener('keyup', up); window.addEventListener('pointerdown', first);
-    events.once('shutdown', () => { window.removeEventListener('keydown', dn); window.removeEventListener('keyup', up); window.removeEventListener('pointerdown', first); this.root.remove(); });
+    events.once('shutdown', () => { device(); window.removeEventListener('keydown', dn); window.removeEventListener('keyup', up); window.removeEventListener('pointerdown', first); this.root.remove(); });
   }
   private build() {
     this.root.id = 'pad'; this.root.innerHTML = `<div class="zone"><div class="base"><div class="knob"></div></div></div><div class="btns">${BUTTONS.map(([b, t]) => `<button type="button" data-b="${b}">${t}</button>`).join('')}</div>`;
@@ -76,22 +80,26 @@ export class Pad {
     });
     for (const k of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) zone.addEventListener(k, (e) => { if (e.pointerId === id) stop(); });
   }
-  show(on: boolean) { this.on = on; this.root.style.display = on && this.touch ? '' : 'none'; }
+  show(on: boolean) { this.on = on; this.root.style.display = on && this.touch && !padLabels() ? '' : 'none'; }
   /** Enciende el botón de un especial que ya se puede pagar. Al encenderse parpadea tres veces. */
   ready(b: 'phil' | 'sasel', on: boolean) { this.root.querySelector(`[data-b=${b}]`)!.classList.toggle('ready', on); }
   poll() {
-    const now = performance.now(), w = this.waiting;
+    const now = performance.now(), w = this.waiting, dirs = new Set([...this.dirs, ...this.keys].filter((b) => b === 'left' || b === 'right' || b === 'down'));
+    /** Con el mando en diagonal, ESPECIAL espera porque el giro aún puede acabar en →. */
+    const turning = this.keys.has('down') && dirs.size > 1;
     // En el centro también espera, por si ESPECIAL llega un instante antes que ↓.
-    if (w && !(now < w.at + WAIT && (this.stick.rolling(w.at, now) || (this.steering && !this.dirs.size)))) {
-      this.waiting = undefined; this.fresh.add(this.dirs.has('down') || (w.low && !this.dirs.size) ? 'shoryu' : 'special');
+    if (w && !(now < w.at + WAIT && (turning || this.stick.rolling(w.at, now) || (this.steering && !this.dirs.size)))) {
+      this.waiting = undefined; this.fresh.add(dirs.has('down') || (w.low && !dirs.size) ? 'shoryu' : 'special');
     }
     if (now - this.jumped < JUMP) this.fresh.add('jump');
     this.held = new Set([...this.keys, ...this.pressed, ...this.dirs]);
   }
   /** Si se acaba de pulsar un botón que remata un gesto. */
-  get gesture() { return this.hit('special') || this.hit('shoryu') || (this.hit('punch') && !this.thumb); }
+  get gesture() { return this.hit('special') || this.hit('shoryu') || (this.hit('punch') && !this.simple); }
   down(b: Btn) { return this.held.has(b) || this.fresh.has(b); }
   hit(b: Btn) { return this.fresh.has(b); }
   end() { this.fresh.clear(); }
-  reset() { for (const f of this.release) f(); this.waiting = undefined; this.jumped = -Infinity; this.keys.clear(); this.fresh.clear(); this.held.clear(); this.pressed.clear(); for (const b of this.root.querySelectorAll('.on')) b.classList.remove('on'); }
+  /** Olvida solo lo que se toca en la pantalla. */
+  private lift() { for (const f of this.release) f(); this.waiting = undefined; this.jumped = -Infinity; this.pressed.clear(); for (const b of this.root.querySelectorAll('.on')) b.classList.remove('on'); }
+  reset() { this.lift(); this.keys.clear(); this.fresh.clear(); this.held.clear(); }
 }

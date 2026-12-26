@@ -1,4 +1,4 @@
-import { onGamepad } from '../mando';
+import { padLabels } from '../mando';
 import Phaser from 'phaser';
 import { DIFFICULTIES } from '../core/config';
 import { Run } from '../core/run';
@@ -8,7 +8,7 @@ import { BONUS } from '../share';
 import { music, sfx } from '../sfx';
 import { G, newSeed, trained } from '../state';
 import { CONFIRM } from '../input';
-import { GREEN, H, W, button, txt } from '../ui';
+import { GREEN, H, W, button, live, txt } from '../ui';
 const IDLE = 0x2b3550, GOLD = 0xffd54a;
 /** Dos pasos, el GOTY y la dificultad. Solo responde la fila del paso actual. */
 export class Porra extends Phaser.Scene {
@@ -44,8 +44,13 @@ export class Porra extends Phaser.Scene {
       this.scene.start('fight');
     };
     const next = button(this, W / 2, 440, 340, 70, '', confirm, 0xc0392b);
-    // `tactil` lo pone `sonido.ts` al primer toque.
-    if (!matchMedia('(pointer: coarse)').matches && !document.body.classList.contains('tactil')) txt(this, W / 2, 506, onGamepad() ? `Cruceta o palanca moverse   A saltar   X golpe   Y ${hero().moves.orb.name.toLowerCase()}   B ${hero().moves.shoryu.name.toLowerCase()}   LB Ultra 1   RB Ultra 2` : `← → moverse   ↑ saltar   ↓ agacharse   Q golpe   W ${hero().moves.orb.name.toLowerCase()}   E ${hero().moves.shoryu.name.toLowerCase()}   1 Ultra 1   2 Ultra 2`, 17, '#aab');
+    const orb = hero().moves.orb.name.toLowerCase(), rise = hero().moves.shoryu.name.toLowerCase();
+    live(txt(this, W / 2, 506, '', 17, '#aab'), () => {
+      const p = padLabels(); if (p) return `Cruceta o palanca moverse   ${p.a} saltar   ${p.x} golpe   ${p.y} ${orb}   ↓ + ${p.y} ${rise}   ${p.l} Ultra 1   ${p.r} Ultra 2`;
+      // `tactil` lo pone `pantalla.ts` al primer toque.
+      if (matchMedia('(pointer: coarse)').matches || document.body.classList.contains('tactil')) return '';
+      return `← → moverse   ↑ saltar   ↓ agacharse   Q golpe   W ${orb}   E ${rise}   1 Ultra 1   2 Ultra 2`;
+    });
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
       if (e.repeat || step === 2) return;
       const { sel, cells } = rows[step]!, d = { ArrowLeft: -1, ArrowRight: 1 }[e.code], jump = { ArrowUp: -3, ArrowDown: 3 }[e.code];

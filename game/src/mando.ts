@@ -7,9 +7,31 @@ const BUTTONS: Record<number, [fight: string, menu: string]> = {
 const TILT = 0.45, UP = 0.7;
 /** Phaser busca las teclas por `keyCode`, su número antiguo. El de las letras sale del nombre, como la Q de `KeyQ`. */
 const NUMBERS: Record<string, number> = { Space: 32, Escape: 27, Enter: 13, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Digit1: 49, Digit2: 50 };
-let used = false;
-/** Si lo último que se tocó fue un mando, para enseñar sus botones en vez de las teclas. */
-export const onGamepad = () => used;
+/** Rótulos de un mando. `a`, `b`, `x` e `y` nombran el botón de abajo, derecha, izquierda y arriba. */
+export type Labels = { a: string; b: string; x: string; y: string; l: string; r: string; back: string };
+const XBOX: Labels = { a: 'A', b: 'B', x: 'X', y: 'Y', l: 'LB', r: 'RB', back: 'VIEW' };
+const PS4: Labels = { a: '✕', b: '○', x: '☐', y: '△', l: 'L1', r: 'R1', back: 'SHARE' };
+const PS5: Labels = { ...PS4, back: 'CREATE' };
+const NINTENDO: Labels = { a: 'B', b: 'A', x: 'Y', y: 'X', l: 'L', r: 'R', back: '−' };
+/**
+ * Rótulos según el `id` del navegador. Un mando desconocido se trata como de Xbox.
+ * Chrome: `DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)`
+ * Firefox: `054c-0ce6-DualSense Wireless Controller`
+ */
+export function labelsFor(id: string): Labels {
+  if (/xbox|xinput|045e/i.test(id)) return XBOX;
+  if (/dualsense|playstation ?5|ps5|\b0?54c\b.*\b0?(ce6|df2)\b/i.test(id)) return PS5;
+  // Safari no da el fabricante, y el mando de PS4 se llama solo «Wireless Controller».
+  if (/dualshock|playstation|ps[34]|\b0?54c\b|^wireless controller(?!.*vendor)/i.test(id)) return PS4;
+  if (/nintendo|switch|joy-con|^pro controller|\b0?57e\b/i.test(id)) return NINTENDO;
+  return XBOX;
+}
+let current: Labels | undefined; const watchers = new Set<() => void>();
+/** Rótulos del mando en uso, o nada si lo último que se tocó fue el teclado, el ratón o la pantalla. */
+export const padLabels = () => current;
+/** Llama a `f` cuando cambian los rótulos o se deja el mando. Devuelve la función que deja de avisar. */
+export function onDevice(f: () => void) { watchers.add(f); return () => { watchers.delete(f); }; }
+function use(next?: Labels) { if (next === current) return; current = next; for (const f of [...watchers]) f(); }
 /** Convierte el mando en pulsaciones de teclado, que ya entienden todas las escenas. */
 export function setupGamepad() {
   /** Tecla que mandó cada botón al pulsarse, para soltar la misma aunque entre medias cambie la pantalla. */
@@ -18,19 +40,21 @@ export function setupGamepad() {
     const e = new KeyboardEvent(type, { code, bubbles: true, cancelable: true });
     Object.defineProperty(e, 'keyCode', { value: NUMBERS[code] ?? code.charCodeAt(3) }); window.dispatchEvent(e);
   };
-  const set = (id: string, on: boolean, code: string) => {
-    const old = held.get(id); if (on === (old !== undefined)) return;
-    if (on) { used = true; held.set(id, code); if (code) send('keydown', code); } else { held.delete(id); if (old) send('keyup', old); }
+  /** Si otro control mantiene la misma tecla, como la cruceta y la palanca a la vez. */
+  const shared = (code: string) => [...held.values()].includes(code);
+  const set = (id: string, by: Gamepad | null | undefined, code: string) => {
+    const old = held.get(id); if (!!by === (old !== undefined)) return;
+    if (by) { use(labelsFor(by.id)); const again = shared(code); held.set(id, code); if (code && !again) send('keydown', code); } else { held.delete(id); if (old && !shared(old)) send('keyup', old); }
   };
   // El navegador no avisa de cada botón. Hay que mirar el mando en cada fotograma.
   const read = () => {
     const pads = navigator.getGamepads().filter((p) => p?.connected), menu = document.body.classList.contains('combate') ? 0 : 1;
-    for (const [n, codes] of Object.entries(BUTTONS)) set(n, pads.some((p) => p!.buttons[Number(n)]?.pressed), codes[menu]);
-    const x = pads.map((p) => p!.axes[0] ?? 0), y = pads.map((p) => p!.axes[1] ?? 0);
-    set('left', x.some((v) => v < -TILT), 'ArrowLeft'); set('right', x.some((v) => v > TILT), 'ArrowRight'); set('up', y.some((v) => v < -UP), 'ArrowUp'); set('down', y.some((v) => v > TILT), 'ArrowDown');
-    if (pads.length || held.size) requestAnimationFrame(read); else running = false;
+    for (const [n, codes] of Object.entries(BUTTONS)) set(n, pads.find((p) => p!.buttons[Number(n)]?.pressed), codes[menu]);
+    const tilt = (axis: number, sign: number, min: number) => pads.find((p) => (p!.axes[axis] ?? 0) * sign > min);
+    set('left', tilt(0, -1, TILT), 'ArrowLeft'); set('right', tilt(0, 1, TILT), 'ArrowRight'); set('up', tilt(1, -1, UP), 'ArrowUp'); set('down', tilt(1, 1, TILT), 'ArrowDown');
+    if (pads.length || held.size) requestAnimationFrame(read); else { running = false; use(); }
   };
   window.addEventListener('gamepadconnected', () => { if (!running) { running = true; read(); } });
   // Con `isTrusted` se descartan las teclas que simula el propio mando.
-  for (const k of ['keydown', 'pointerdown']) window.addEventListener(k, (e) => { if (e.isTrusted) used = false; }, true);
+  for (const k of ['keydown', 'pointerdown']) window.addEventListener(k, (e) => { if (e.isTrusted) use(); }, true);
 }

@@ -2,9 +2,10 @@ import Phaser from 'phaser';
 import { drawLogo } from '../logo';
 import { audio, loadSounds, music, sfx } from '../sfx';
 import { FONT } from '../theme';
-import { H, PURPLE, W, txt } from '../ui';
+import { H, PURPLE, W, live, txt } from '../ui';
 import { hasArt, image, loadArt, otherStyle, setupArt, swapStyle } from '../art';
 import { CONFIRM } from '../input';
+import { padLabels } from '../mando';
 import { installHint } from '../pantalla';
 import { G } from '../state';
 import { onSound, soundOn, toggleSound } from '../sonido';
@@ -44,7 +45,7 @@ export class Intro extends Phaser.Scene {
     });
     this.events.once('shutdown', onSound(() => { if (this.stage === 3) this.mark(this.cur); }));
     if (data.titulo) { this.title(); return; }
-    const coin = txt(this, W / 2, H / 2, 'INSERTA 20 DUROS', 38, '#ffd54a'); txt(this, W / 2, H / 2 + 56, 'Pulsa una tecla o toca la pantalla', 20, '#aaa');
+    const coin = txt(this, W / 2, H / 2, 'INSERTA 20 DUROS', 38, '#ffd54a'); live(txt(this, W / 2, H / 2 + 56, '', 20, '#aaa'), () => (padLabels() ? 'Pulsa un botón' : 'Pulsa una tecla o toca la pantalla'));
     if (installHint()) txt(this, W / 2, 500, 'Para pantalla completa: Compartir → Añadir a pantalla de inicio', 20, '#8fa3c8');
     this.tweens.add({ targets: coin, alpha: 0.15, duration: 420, yoyo: true, repeat: -1 });
   }

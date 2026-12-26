@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import { image, sprite } from '../art';
 import { pick } from '../core/rng';
 import { QUOTES } from '../phrases';
+import { padLabels } from '../mando';
 import { hush, quote, sfx } from '../sfx';
-import { H, W, lightning, txt } from '../ui';
+import { H, W, lightning, live, txt } from '../ui';
 const LEVELS = ['LA ABELLA', 'LUGO', 'GALICIA', 'LA TIERRA', 'EL SISTEMA SOLAR', 'LA VÍA LÁCTEA', 'EL MULTIVERSO DE XBOX'];
 /** Segundos que dura la escena completa. */
 const DUR = 20;
@@ -25,7 +26,7 @@ export class Summon extends Phaser.Scene {
     this.tweens.add({ targets: rays, angle: 360, duration: 14000, repeat: -1 });
     this.beam = this.add.rectangle(W / 2, 0, 10, H, 0xfff7c0).setOrigin(0.5, 0).setVisible(false);
     this.label = txt(this, W / 2, 90, '', 50, '#ffd54a');
-    this.skip = txt(this, W / 2, H - 34, 'Toca para saltar', 18, '#bbb').setDepth(6);
+    this.skip = live(txt(this, W / 2, H - 34, '', 18, '#bbb'), () => (padLabels() ? 'Pulsa un botón para saltar' : 'Toca para saltar')).setDepth(6);
     sfx('choir');
     // El margen evita que la pulsación que invoca a Sasel también salte la escena.
     let from = this.time.now + 250;

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { onDevice } from './mando';
 import { FONT } from './theme';
 export const W = 960, H = 540, GROUND = 456;
 export const GREEN = 0x107c10, PURPLE = 0x8a1fd1;
@@ -6,6 +7,8 @@ export const GREEN = 0x107c10, PURPLE = 0x8a1fd1;
 export function txt(s: Phaser.Scene, x: number, y: number, t: string, size = 24, color = '#fff', wrap = 0) {
   return s.add.text(x, y, t, { fontFamily: FONT, fontSize: size, color, stroke: '#000', strokeThickness: Math.max(3, size / 7), align: 'center', wordWrap: wrap ? { width: wrap } : undefined }).setOrigin(0.5);
 }
+/** Mantiene al día un texto que nombra teclas o botones. */
+export function live(t: Phaser.GameObjects.Text, make: () => string) { t.setText(make()); t.once('destroy', onDevice(() => t.setText(make()))); return t; }
 /** Doce rayos que salen de un punto, para los fondos. */
 export function sunburst(s: Phaser.Scene, x: number, y: number, radius: number, color: number, alpha: number) {
   const g = s.add.graphics({ x, y }).fillStyle(color, alpha); for (let a = 0; a < 12; a++) g.slice(0, 0, radius, (a * Math.PI) / 6, ((a + 0.5) * Math.PI) / 6).fillPath();

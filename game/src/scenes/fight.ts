@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { COACH, FIELD, GRADES, HALF, PICKUPS, explain, RULES as R, type PickupId } from '../core/config';
 import { Clock, STEP } from '../core/clock';
-import { onGamepad } from '../mando';
+import { padLabels } from '../mando';
 import { Motion } from '../core/motion';
 import { Combat, Run, isGuest, type Ev, type Foe, type Hero, type Move } from '../core/run';
 import { image, play, playing, sprite } from '../art';
@@ -11,7 +11,7 @@ import { HOST, SHOUTS } from '../phrases';
 import { duckMusic, music, quote, sfx, swellMusic } from '../sfx';
 import { G, setTrained } from '../state';
 import { FONT, GRADE_COLORS } from '../theme';
-import { GROUND, H, W, lightning, sunburst, txt } from '../ui';
+import { GROUND, H, W, lightning, live, sunburst, txt } from '../ui';
 type Text = Phaser.GameObjects.Text;
 type Img = Phaser.GameObjects.Image;
 const BOSS_X = 832, HOST_X = 905, SPEED = 330, JUMP = 660, GRAVITY = 1900;
@@ -105,36 +105,36 @@ export class Fight extends Phaser.Scene {
     this.coachKey = txt(this, W / 2 - 305, y, '', 28, '#ffd54a').setDepth(86); this.coachText = txt(this, W / 2 + 35, y, '', 21 * Math.min(1.2, this.zoom()), '#fff', 600).setDepth(86);
     this.arrow = txt(this, 0, 0, '▼', 54, '#ffd54a').setDepth(84).setVisible(false);
     const b = this.add.rectangle(W - 90, 100, 150, 40, 0x333333).setStrokeStyle(2, 0xffffff).setDepth(95).setInteractive({ useHandCursor: true });
-    txt(this, W - 90, 100, this.pad.touch ? 'SALTAR' : 'SALTAR (ESC)', 16).setDepth(96); b.on('pointerdown', () => this.endTutorial());
+    live(txt(this, W - 90, 100, '', 16), () => { const p = padLabels(); return p ? `SALTAR (${p.back})` : this.pad.touch ? 'SALTAR' : 'SALTAR (ESC)'; }).setDepth(96); b.on('pointerdown', () => this.endTutorial());
     this.input.keyboard!.once('keydown-ESC', () => this.endTutorial());
   }
   private endTutorial() { if (!G.tutorial) return; G.tutorial = false; setTrained(); sfx('ok'); if (this.fromTitle) this.scene.start('intro', { titulo: true }); else this.scene.restart({}); }
   /** Devuelve la tecla, la instrucción, el detalle de la tarjeta y el punto señalado del paso actual. Con `card` la instrucción no depende de dónde esté el héroe. */
   private guide(card = false): [string, string, string, [number, number] | undefined] {
-    const c = this.c, touch = this.pad.touch, near = card || FIELD.front - this.h.x <= R.reach, foe = c.foes.find((f) => f.state !== 'flung'), shot = c.shots.find((s) => !s.mine), rise = hero().moves.shoryu.name;
-    const K = touch ? { go: '▶', punch: 'GOLPE', orb: 'ESPECIAL', down: '▼', low: '▼ GOLPE', shoryu: '▼ ESPECIAL', phil: 'ULTRA 1', sasel: 'ULTRA 2' } : onGamepad() ? { go: '→', punch: 'X', orb: 'Y', down: '↓', low: '↓ + X', shoryu: 'B', phil: 'LB', sasel: 'RB' }
+    const c = this.c, p = padLabels(), touch = this.pad.touch && !p, near = card || FIELD.front - this.h.x <= R.reach, foe = c.foes.find((f) => f.state !== 'flung'), shot = c.shots.find((s) => !s.mine), rise = hero().moves.shoryu.name;
+    const K = touch ? { go: '▶', punch: 'GOLPE', orb: 'ESPECIAL', down: '▼', low: '▼ GOLPE', shoryu: '▼ ESPECIAL', phil: 'ULTRA 1', sasel: 'ULTRA 2' } : p ? { go: '→', punch: p.x, orb: p.y, down: '↓', low: `↓ + ${p.x}`, shoryu: `↓ + ${p.y}`, phil: p.l, sasel: p.r }
       : { go: '→', punch: 'Q', orb: 'W', down: '↓', low: '↓ + Q', shoryu: 'E', phil: '1', sasel: '2' };
     const boss: [number, number] = [FIELD.front, touch ? 280 : 210], meters: [number, number] = [475, 90];
     return ([
       [K.go, `Eres ${hero().name}. Camina hasta el edificio`, 'Aquí no hay reloj. Tómate tu tiempo.', boss],
       [K.punch, near ? `Golpea. Tu nota sube arriba a la izquierda${card ? '' : ` (${Math.min(3, c.marks)}/3)`}` : 'Acércate al edificio y golpéalo', 'Pégale tres veces seguidas.', boss],
-      [K.orb, `Lanza el ${hero().moves.orb.name} y revienta la nota`, touch ? 'Cuanto más alta la nota, más daño.\nCon gesto pega más: gira el pulgar de ▼ a ▶ y pulsa ESPECIAL.' : `Cuanto más alta la nota, más daño.\nCon gesto pega más: ↓, después ↓ y → a la vez, después solo → y ${K.punch}.`, boss],
+      [K.orb, `Lanza el ${hero().moves.orb.name} y revienta la nota`, touch ? 'Cuanto más alta la nota, más daño.\nCon gesto pega más: gira el pulgar de ▼ a ▶ y pulsa ESPECIAL.' : `Cuanto más alta la nota, más daño.\nCon gesto pega más: ↓, después ↓ y → a la vez, después solo → y ${p ? `pulsa ${K.orb}` : K.punch}.`, boss],
       [K.punch, '¡Un PIPERO por detrás! Gírate y pégale', 'Saldrá volando contra el edificio.', foe && [foe.x, 230]],
       [K.down, '¡Un GRITO por lo alto! Mantén abajo', 'Si no te levantas, te pasará por encima.', shot && [Math.max(30, shot.x), 240]],
       [K.low, '¡Un MALETÍN por el suelo! Devuélvelo de una patada', touch ? 'Gírate hacia él, mantén ▼ y pulsa GOLPE cuando llegue.' : `Gírate hacia él, mantén ↓ y pulsa ${K.punch} cuando llegue.`, shot && [Math.max(30, shot.x), 330]],
-      [K.shoryu, near && !card && this.h.facing < 0 ? 'Gírate hacia el edificio' : near ? `¡${rise}! ${touch ? 'Mantén ▼ y pulsa ESPECIAL' : `Pulsa ${K.shoryu}, o haz → ↓ → y ${K.punch}`}` : `Acércate al edificio para el ${rise}`, touch ? 'Mantén ▼ abajo y, sin soltar, pulsa ESPECIAL. Solo llega de cerca.' : `Solo llega de cerca. La ${K.shoryu} lo saca sin más.\nCon gesto pega más: toca →, después pulsa ABAJO ↓, después → y ${K.punch}.`, boss],
+      [K.shoryu, near && !card && this.h.facing < 0 ? 'Gírate hacia el edificio' : near ? `¡${rise}! ${touch ? 'Mantén ▼ y pulsa ESPECIAL' : p ? `Mantén ↓ y pulsa ${K.orb}` : `Pulsa ${K.shoryu}, o haz → ↓ → y ${K.punch}`}` : `Acércate al edificio para el ${rise}`, touch ? 'Mantén ▼ abajo y, sin soltar, pulsa ESPECIAL. Solo llega de cerca.' : p ? `Solo llega de cerca. El botón ${p.b} también lo saca.\nCon gesto pega más: toca →, después pulsa ABAJO ↓, después → y pulsa ${K.orb}.` : `Solo llega de cerca. La ${K.shoryu} lo saca sin más.\nCon gesto pega más: toca →, después pulsa ABAJO ↓, después → y ${K.punch}.`, boss],
       [K.phil, 'ULTRA 1: gasta una carga y llama a TITO PHIL', 'La barra se llena al golpear y se vacía en cada fase.\nYa tienes una carga.', meters],
-      ['¡LISTO!', touch ? 'El ULTRA 2 es más poderoso aún' : `El ULTRA 2 (${onGamepad() ? 'botón' : 'tecla'} ${K.sasel}) es más poderoso aún`, `Pero gasta ${R.power.sasel} cargas de la barra. Descúbrelo tú.`, undefined],
+      ['¡LISTO!', touch ? 'El ULTRA 2 es más poderoso aún' : `El ULTRA 2 (${p ? 'botón' : 'tecla'} ${K.sasel}) es más poderoso aún`, `Pero gasta ${R.power.sasel} cargas de la barra. Descúbrelo tú.`, undefined],
     ] as [string, string, string, [number, number] | undefined][])[this.step]!;
   }
   /** Para el combate y explica el paso con calma. Al pulsar empieza, y `start` lanza lo que haga falta. */
   private lesson(start?: () => void) {
     if (this.mode !== 'play' && this.mode !== 'intro') { this.time.delayedCall(200, () => this.lesson(start)); return; }
     this.mode = 'lesson'; this.passing = false; this.pad.reset(); this.motion.clear(); this.hush();
-    const [key, text, more] = this.guide(true), last = this.step === LAST, size = key.length > 8 ? 34 : key.length > 2 ? 44 : 64;
+    const [key] = this.guide(true), say = (t: Text, i: 0 | 1 | 2) => live(t, () => this.guide(true)[i]), last = this.step === LAST, size = key.length > 8 ? 34 : key.length > 2 ? 44 : 64;
     const card = this.add.container(0, 0, [
       this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.6), this.add.rectangle(W / 2, 275, 780, 270, 0x10182c, 0.97).setStrokeStyle(4, 0xffd54a),
-      txt(this, W / 2, 164, last ? 'ENTRENAMIENTO SUPERADO' : `PASO ${this.step + 1} DE ${LAST}`, 18, '#cfd6e6'), txt(this, W / 2, 210, key, size, '#ffd54a'), txt(this, W / 2, 268, text, 30, '#fff', 740), txt(this, W / 2, 330, more, 21 * Math.min(1.25, this.zoom()), '#cfd6e6', 740),
+      txt(this, W / 2, 164, last ? 'ENTRENAMIENTO SUPERADO' : `PASO ${this.step + 1} DE ${LAST}`, 18, '#cfd6e6'), say(txt(this, W / 2, 210, '', size, '#ffd54a'), 0), say(txt(this, W / 2, 268, '', 30, '#fff', 740), 1), say(txt(this, W / 2, 330, '', 21 * Math.min(1.25, this.zoom()), '#cfd6e6', 740), 2),
     ]).setDepth(90);
     // Margen para que los golpes que aún se están pulsando no cierren la tarjeta.
     this.time.delayedCall(500, () => {
@@ -212,7 +212,7 @@ export class Fight extends Phaser.Scene {
     this.pad.reset(); this.motion.clear();
     if (this.mode !== 'play') return;
     this.mode = 'pause'; music(); this.hero.anims.pause();
-    this.pauseUi = this.add.container(0, 0, [this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.7), txt(this, W / 2, H / 2, 'PAUSA\nToca o pulsa una tecla', 40)]).setDepth(200);
+    this.pauseUi = this.add.container(0, 0, [this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.7), live(txt(this, W / 2, H / 2, '', 40), () => `PAUSA\n${padLabels() ? 'Pulsa un botón' : 'Toca o pulsa una tecla'}`)]).setDepth(200);
     const go = () => { if (this.mode !== 'pause') return; this.pauseUi?.destroy(); this.mode = 'play'; this.pad.reset(); this.hero.anims.resume(); music(this.c.run.stage.id, true); this.input.off('pointerdown', go); this.input.keyboard!.off('keydown', go); };
     this.input.on('pointerdown', go); this.input.keyboard!.on('keydown', go);
   }
@@ -257,7 +257,7 @@ export class Fight extends Phaser.Scene {
     if (this.pad.hit('sasel') && c.canInvoke && !G.tutorial) { this.summon(); return false; }
     const orb = this.pad.hit('special'), rise = this.pad.hit('shoryu'), real = this.pad.gesture ? this.motion.take(this.time.now) : undefined;
     // Un botón propio manda sobre el movimiento. Si el especial aún se recarga, el golpe pulsado a la vez no se pierde.
-    const special = () => (rise || (real === 'shoryu' && (!orb || this.pad.thumb)) ? this.shoryu(real === 'shoryu') : (orb || real === 'orb') && this.orb(real === 'orb'));
+    const special = () => (rise || (real === 'shoryu' && (!orb || this.pad.simple)) ? this.shoryu(real === 'shoryu') : (orb || real === 'orb') && this.orb(real === 'orb'));
     // Una sola acción por paso.
     if (!(this.pad.hit('phil') && this.phil()) && !special() && (this.pad.hit('punch') || this.pad.down('punch')) && c.canPunch) this.punch();
     if (this.mode === 'play') { c.tick(dt, h); this.pose(x); }
@@ -462,8 +462,9 @@ export class Fight extends Phaser.Scene {
     u.hp.scaleX = c.hp / c.maxHp; u.combo.setText(c.combo > 1 ? `${c.combo} GOLPES` : '');
     // Una carga a medias se ve apagada. Al completarse parpadea un momento.
     u.power.forEach((r, i) => { const full = i < c.charges, flash = i === c.charges - 1 && now < this.lit && Math.sin(now / 40) > 0; r.setScale(Phaser.Math.Clamp(c.run.power / R.power.charge - i, 0, 1), 1).setFillStyle(flash ? 0xffffff : full ? 0x3dff7c : 0x2a7a48); });
+    const pads = padLabels();
     [R.power.phil, R.power.sasel].forEach((price, i) => {
-      const k = u.keys[i]!, ready = c.charges >= price; (k.list[2] as Text).setText(onGamepad() ? ['LB', 'RB'][i]! : `${this.pad.touch ? 'U' : ''}${i + 1}`);
+      const k = u.keys[i]!, ready = c.charges >= price; (k.list[2] as Text).setText(pads ? [pads.l, pads.r][i]! : `${this.pad.touch ? 'U' : ''}${i + 1}`);
       // Al poder pagarlo da un salto y parpadea tres veces. Después se queda encendida.
       if (!ready) this.fresh[i] = 0; else if (!this.fresh[i]) { this.fresh[i] = now; this.tweens.add({ targets: k, scale: { from: 1.6, to: 1 }, duration: 220, ease: 'Back.out' }); }
       const age = now - this.fresh[i]!; k.setAlpha(!ready ? 0.3 : age < 2000 && age % 667 > 333 ? 0.4 : 1);
