@@ -95,7 +95,7 @@ const sonido = () => Promise.all([['sonido', PC], ...[[844, 390], [667, 375]].ma
     const hud = [[10, 0, 330, 165], [430, 0, 100, 64], [550, 0, 400, 64]].map(([x, y, w, h]) => new DOMRect(c.left + x * k, y * k + c.top, w * k, h * k)), pad = [...document.querySelectorAll('#pad .zone, #pad button')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
     return [...hud, ...pad].filter((r) => q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top).length + Number(q.left < 0 || q.bottom > innerHeight);
   }); check(hits === 0, 'el altavoz no tapa el marcador ni los mandos');
-  await press(); await is(true, 'el altavoz funciona en combate'); check(await ev(() => document.activeElement === document.body && window.bonus.game.scene.getScene('fight').mode === 'play'), 'el altavoz no se queda el foco'); await p.keyboard.press('Space'); await inFight(p, '(f) => f.h.y > 0'); await is(true, 'Espacio salta y no toca el sonido');
+  await press(); await is(true, 'el altavoz funciona en combate'); check(await ev(() => document.activeElement.id !== 'altavoz' && window.bonus.game.scene.getScene('fight').mode === 'play'), 'el altavoz no se queda el foco'); await p.keyboard.press('Space'); await inFight(p, '(f) => f.h.y > 0'); await is(true, 'Espacio salta y no toca el sonido');
   await p.keyboard.down('ArrowDown'); await b.focus(); await p.keyboard.up('ArrowDown'); await inFight(p, '(f) => !f.pad.down("down")'); check(true, 'con el foco en el altavoz las teclas se sueltan'); await ev(() => document.activeElement.blur());
   await ev(() => window.dispatchEvent(new Event('blur'))); await p.waitForTimeout(150); await press(); await p.keyboard.press('KeyM'); await is(true, 'en pausa también se cambia'); check(await ev(() => window.bonus.game.scene.getScene('fight').mode === 'pause'), 'cambiar el sonido no quita la pausa');
   await p.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('privado'); } })); await p.reload(); await p.waitForFunction(() => window.bonus?.game.scene.isActive('intro')); await p.keyboard.press('KeyM'); check((await b.getAttribute('aria-pressed')) === 'false', 'sin localStorage la M funciona');
@@ -503,6 +503,13 @@ const pantalla = async () => {
   });
   const m = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8')), html = readFileSync('dist/index.html', 'utf8'); check(m.icons.every((i) => readFileSync(`dist/${i.src}`).length) && !m.start_url.startsWith('/') && html.includes('href="./manifest.webmanifest"') && html.includes('href="./icono-180.png"'), 'el manifiesto y los iconos usan rutas relativas');
 };
+/** A y S lanzan los ULTRA igual que 1 y 2. El campo `#teclas` tiene el foco para que Vimium deje pasar los números. */
+const letras = () => guard('letras', PC, async (g) => {
+  const { p, on, ev, playing } = g; await toFight(g); await ev(() => { window.quiet(); window.bonus.G.run.power = 100; }); await frames(p);
+  const held = () => p.waitForFunction(() => document.activeElement?.id === 'teclas', null, { timeout: 3000 }); await held(); await p.mouse.click(640, 400); await held(); await ev(() => document.activeElement.blur()); await held(); check(true, 'el campo recupera el foco en combate');
+  await p.keyboard.press('KeyA'); await inFight(p, '(f) => f.mode === "freeze"'); check(await ev(() => window.bonus.G.run.power < 100), 'la A lanza el ULTRA 1');
+  await playing(); await ev(() => { window.quiet(); window.bonus.G.run.power = 200; }); await frames(p); await p.keyboard.press('KeyS'); await on('summon'); check(true, 'la S lanza el ULTRA 2');
+});
 /** Safari amplía con dos toques seguidos si nadie cancela `touchstart`. Aquí solo se comprueba que se cancela, porque Chrome no amplía. */
 const zoom = () => guard('zoom', MOVIL, async (g) => {
   const { p, ev } = g; await toFight(g); await ev(() => { window.quiet(); window.stops = []; window.addEventListener('touchstart', (e) => window.stops.push(e.defaultPrevented)); });
@@ -513,7 +520,7 @@ const zoom = () => guard('zoom', MOVIL, async (g) => {
   const was = await p.locator('#altavoz').getAttribute('aria-pressed'); await p.locator('#altavoz').tap(); check((await p.locator('#altavoz').getAttribute('aria-pressed')) !== was, 'el altavoz sigue funcionando al tocarlo');
 });
 // Con nombres como argumento solo corre esos recorridos: node tests/smoke.mjs combate
-const all = { mando, mandoMovil, menus, creditos, sonido, porra, tutorial, combate, agachado, cajas, bonus, ritmo, remake, secreta, ryuken, tiradores, especiales, objetos, invocacion, remates, fases, mobile, pantalla, zoom }, only = process.argv.slice(2);
+const all = { mando, mandoMovil, menus, creditos, sonido, porra, tutorial, combate, agachado, cajas, bonus, ritmo, remake, secreta, ryuken, tiradores, especiales, objetos, invocacion, remates, fases, mobile, pantalla, letras, zoom }, only = process.argv.slice(2);
 // Cuatro a la vez. Con todos juntos el juego baja de fotogramas y las pulsaciones llegan tarde.
 const queue = Object.entries(all).filter(([k]) => !only.length || only.includes(k)).map(([, f]) => f), rs = [];
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) rs.push(...(await Promise.allSettled([queue.shift()()]))); })); await br.close(); await srv.close();

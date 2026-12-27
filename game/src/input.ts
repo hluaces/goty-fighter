@@ -2,7 +2,8 @@ import { useThumb } from './core/motion';
 import { onDevice, padLabels } from './mando';
 import { Stick, type Dir } from './core/stick';
 type Btn = 'left' | 'right' | 'down' | 'jump' | 'punch' | 'special' | 'shoryu' | 'phil' | 'sasel';
-const KEYS: Record<string, Btn> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'jump', Space: 'jump', KeyQ: 'punch', KeyW: 'special', KeyE: 'shoryu', Digit1: 'phil', Numpad1: 'phil', Digit2: 'sasel', Numpad2: 'sasel' };
+// A y S hacen lo mismo que 1 y 2, por si una extensión del navegador se queda con los números.
+const KEYS: Record<string, Btn> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'jump', Space: 'jump', KeyQ: 'punch', KeyW: 'special', KeyE: 'shoryu', Digit1: 'phil', KeyA: 'phil', Numpad1: 'phil', Digit2: 'sasel', KeyS: 'sasel', Numpad2: 'sasel' };
 /** Teclas que confirman en los menús. */
 export const CONFIRM = ['Enter', 'Space', 'KeyQ'];
 /** Cualquier tecla de juego pasa una pantalla de espera. La M queda fuera porque cambia el sonido. */
@@ -17,6 +18,8 @@ const WAIT = 80, JUMP = 130;
 export class Pad {
   private keys = new Set<Btn>(); private fresh = new Set<Btn>(); private pressed = new Set<Btn>(); private dirs = new Set<Dir>(); private held = new Set<Btn>();
   private root = document.createElement('div'); private knob!: HTMLElement; private on = true;
+  /** Campo invisible con el foco durante el combate. Vimium usa los números como contador, salvo cuando se escribe en un campo. */
+  private field = Object.assign(document.createElement('input'), { id: 'teclas', readOnly: true, tabIndex: -1, ariaLabel: 'Combate' });
   private stick = new Stick(REACH); private jumped = -Infinity;
   /** ESPECIAL que espera, con el momento en que se pulsó y si ya se estaba abajo. */
   private waiting?: { at: number; low: boolean };
@@ -33,11 +36,11 @@ export class Pad {
     const up = (e: KeyboardEvent) => { const b = KEYS[e.code]; if (b) this.keys.delete(b); };
     // Un portátil con pantalla táctil enseña los mandos al primer toque.
     const first = (e: PointerEvent) => { if (e.pointerType === 'touch' && !this.touch) { this.touch = true; this.show(this.on); } };
-    useThumb(this.touch); this.build(); this.show(true);
+    useThumb(this.touch); document.body.append(this.field); this.build(); this.show(true);
     // Con un mando sobran los botones de la pantalla.
     const device = onDevice(() => { if (padLabels()) this.lift(); this.show(this.on); });
     window.addEventListener('keydown', dn); window.addEventListener('keyup', up); window.addEventListener('pointerdown', first);
-    events.once('shutdown', () => { device(); window.removeEventListener('keydown', dn); window.removeEventListener('keyup', up); window.removeEventListener('pointerdown', first); this.root.remove(); });
+    events.once('shutdown', () => { device(); window.removeEventListener('keydown', dn); window.removeEventListener('keyup', up); window.removeEventListener('pointerdown', first); this.root.remove(); this.field.remove(); });
   }
   private build() {
     this.root.id = 'pad'; this.root.innerHTML = `<div class="zone"><div class="base"><div class="knob"></div></div></div><div class="btns">${BUTTONS.map(([b, t]) => `<button type="button" data-b="${b}">${t}</button>`).join('')}</div>`;
@@ -84,6 +87,7 @@ export class Pad {
   /** Enciende el botón de un especial que ya se puede pagar. Al encenderse parpadea tres veces. */
   ready(b: 'phil' | 'sasel', on: boolean) { this.root.querySelector(`[data-b=${b}]`)!.classList.toggle('ready', on); }
   poll() {
+    if (!this.touch && document.activeElement === document.body) this.field.focus({ preventScroll: true });
     const now = performance.now(), w = this.waiting, dirs = new Set([...this.dirs, ...this.keys].filter((b) => b === 'left' || b === 'right' || b === 'down'));
     /** Con el mando en diagonal, ESPECIAL espera porque el giro aún puede acabar en →. */
     const turning = this.keys.has('down') && dirs.size > 1;
