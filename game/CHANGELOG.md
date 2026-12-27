@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/hluaces/goty-fighter/compare/v1.3.0...v1.3.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* ultras con teclado y Vimium ([9de3ac1](https://github.com/hluaces/goty-fighter/commit/9de3ac1151b2fa8ad6f9045be7b3ea8080cb5f14))
+* zoom por doble toque en iOS ([b35a86d](https://github.com/hluaces/goty-fighter/commit/b35a86d8b2e6e0ae0304715a55c43f28c066df41))
+
 ## [1.3.0](https://github.com/hluaces/goty-fighter/compare/v1.2.2...v1.3.0) (2026-12-26)
 
 
