@@ -503,8 +503,17 @@ const pantalla = async () => {
   });
   const m = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8')), html = readFileSync('dist/index.html', 'utf8'); check(m.icons.every((i) => readFileSync(`dist/${i.src}`).length) && !m.start_url.startsWith('/') && html.includes('href="./manifest.webmanifest"') && html.includes('href="./icono-180.png"'), 'el manifiesto y los iconos usan rutas relativas');
 };
+/** Safari amplía con dos toques seguidos si nadie cancela `touchstart`. Aquí solo se comprueba que se cancela, porque Chrome no amplía. */
+const zoom = () => guard('zoom', MOVIL, async (g) => {
+  const { p, ev } = g; await toFight(g); await ev(() => { window.quiet(); window.stops = []; window.addEventListener('touchstart', (e) => window.stops.push(e.defaultPrevented)); });
+  const tap = async (x, y) => { await ev(() => { window.stops.length = 0; }); await p.touchscreen.tap(x, y); await frames(p); return ev(() => window.stops.join()); }, mid = async (q) => { const b = await p.locator(q).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  for (const b of ['punch', 'special', 'phil', 'sasel']) check((await tap(...(await mid(`#pad [data-b=${b}]`)))) === 'true', `tocar ${b} no amplía`);
+  check((await tap(...(await mid('#pad .base')))) === 'true', 'tocar el joystick no amplía'); check((await tap(840, 30)) === 'true', 'tocar la banda negra no amplía');
+  check(await ev(() => document.activeElement === document.body), 'en táctil ningún campo coge el foco');
+  const was = await p.locator('#altavoz').getAttribute('aria-pressed'); await p.locator('#altavoz').tap(); check((await p.locator('#altavoz').getAttribute('aria-pressed')) !== was, 'el altavoz sigue funcionando al tocarlo');
+});
 // Con nombres como argumento solo corre esos recorridos: node tests/smoke.mjs combate
-const all = { mando, mandoMovil, menus, creditos, sonido, porra, tutorial, combate, agachado, cajas, bonus, ritmo, remake, secreta, ryuken, tiradores, especiales, objetos, invocacion, remates, fases, mobile, pantalla }, only = process.argv.slice(2);
+const all = { mando, mandoMovil, menus, creditos, sonido, porra, tutorial, combate, agachado, cajas, bonus, ritmo, remake, secreta, ryuken, tiradores, especiales, objetos, invocacion, remates, fases, mobile, pantalla, zoom }, only = process.argv.slice(2);
 // Cuatro a la vez. Con todos juntos el juego baja de fotogramas y las pulsaciones llegan tarde.
 const queue = Object.entries(all).filter(([k]) => !only.length || only.includes(k)).map(([, f]) => f), rs = [];
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) rs.push(...(await Promise.allSettled([queue.shift()()]))); })); await br.close(); await srv.close();

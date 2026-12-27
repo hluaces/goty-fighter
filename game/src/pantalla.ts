@@ -47,6 +47,8 @@ export function setupScreen(game: Phaser.Game, sound: HTMLButtonElement, fightin
   // El primer toque, que suele ser el de la moneda. El permiso llega al levantar el dedo, no al apoyarlo.
   const first = (e: PointerEvent) => { if (e.pointerType !== 'touch') return; window.removeEventListener('pointerup', first, true); void enter(); };
   window.addEventListener('pointerup', first, true);
+  // Safari amplía con dos toques seguidos aunque haya `touch-action: none` (WebKit 218015). Cancelar el toque lo evita, pero anula el clic y el desplazamiento.
+  document.addEventListener('touchstart', (e) => { if (e.cancelable && !(e.target as Element).closest('#g button, #g a, .creditos, .esquina')) e.preventDefault(); }, { passive: false });
   game.scale.on('resize', place); game.events.once('ready', place);
   game.events.on('step', () => document.body.classList.toggle('combate', fighting()));
 }
